@@ -1,5 +1,16 @@
 [
  {
+  "v": "1.2.0",
+  "date": "2026-12-02",
+  "titre": "Séances imposées par l'enseignant",
+  "items": [
+   "Séance du professeur : scanne le QR code affiché par ton professeur (bouton « Scanner le QR code de la séance » ou appareil photo du téléphone) pour charger la séance imposée.",
+   "Chronomètre séquencé : préparation, échauffement, séries de travail / récupération, retour au calme, avec bips, vibrations et écran maintenu allumé.",
+   "Bilan guidé : FC après chaque série, ressentis, forme avant / après, puis « QR pour le prof » à montrer à ton professeur.",
+   "Export du carnet en Excel (.xlsx), JSON ou CSV."
+  ]
+ },
+ {
   "v": "1.1.3",
   "date": "2026-11-30",
   "items": [
