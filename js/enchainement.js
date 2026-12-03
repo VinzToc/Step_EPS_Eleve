@@ -68,6 +68,9 @@ function initDnD(){if(initDnD.ok)return;initDnD.ok=1;
  document.addEventListener('touchmove',e=>{const T=e.touches[0];if(drag){e.preventDefault();dragMove(T.clientX,T.clientY)}else if(pend&&Math.hypot(T.clientX-pend.x,T.clientY-pend.y)>8){clearTimeout(pend.tm);pend=null}},{passive:false});
  document.addEventListener('touchend',e=>{if(drag){e.preventDefault();dragEnd()}else if(pend){clearTimeout(pend.tm);e.preventDefault();tap(pend);pend=null}},{passive:false});
  document.addEventListener('touchcancel',()=>{if(drag)dragEnd();if(pend)clearTimeout(pend.tm);pend=null});
+ /* Android / iOS : pas de menu contextuel (copier, image, partager…) ni de sélection de texte pendant l'appui long */
+ const surPas=e=>e.target.closest?.('.tile,.pp,.bz,#actb,.ghost');
+ ['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(surPas(e))e.preventDefault()}));
  document.addEventListener('keydown',e=>{if(!$('#ench')||!(e.key=='Enter'||e.key==' '))return;const el=e.target.closest?.('.tile[data-p]');if(el){e.preventDefault();ajoute(el.dataset.p,act)}})}
 
 /* ── Fiche « infos » d'un pas ── */

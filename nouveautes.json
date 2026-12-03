@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.3.1",
+  "date": "2026-12-03",
+  "items": [
+   "Téléphones et tablettes Android : l'appui long sur un pas ne fait plus apparaître le menu du navigateur (copier, image…), le pas se déplace directement.",
+   "Pas et blocs plus compacts sur petit écran : on voit plus de pas à la fois."
+  ]
+ },
+ {
   "v": "1.3.0",
   "date": "2026-12-03",
   "titre": "Compose ton enchaînement de STEP",
