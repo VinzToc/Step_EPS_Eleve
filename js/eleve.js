@@ -11,7 +11,7 @@ const params=l=>`<div class="g"><label>Sexe<select id="sexe" required><option va
 <label>Âge<input type="number" id="age" min="10" max="80" required value="${l.age||''}"></label><label>FC repos (bpm)<input type="number" id="fcRepos" min="40" max="100" required value="${l.fcRepos||''}"></label></div>`;
 /* ── Carte « séance du professeur » ── */
 const vImpCarte=()=>imp?`<div class="card imp"><p class="k">Séance de ton professeur</p><h2>${esc(imp.t||'Séance imposée')}</h2>
-<p><b>${OBJ[imp.o]||''}</b> · intensité visée ${imp.i} % · durée ${SEQ.fmtL(SEQ.duree(imp))}</p><p>${SEQ.resume(imp)}</p>${SEQ.frise(imp)}${imp.c?`<p class="res">${esc(imp.c)}</p>`:''}${imp.ench?`<p>🎵 Enchaînement associé : <b>${esc(imp.ench.nom)}</b> (${imp.ench.b.length} bloc${imp.ench.b.length>1?'s':''})</p>`:''}
+<p><b>${OBJ[imp.o]||''}</b> · intensité visée ${imp.i} % · durée ${SEQ.fmtL(SEQ.duree(imp))}</p><p>${SEQ.resume(imp)}</p>${SEQ.frise(imp)}${imp.c?`<p class="res">${esc(imp.c)}</p>`:''}${imp.ench?`<p>🎵 Enchaînement associé : <b>${esc(imp.ench.nom)}</b> (${imp.ench.b.length} bloc${imp.ench.b.length>1?'s':''}) <button type="button" class="alt mini" id="oe">Voir l'enchaînement</button></p>`:''}
 <div class="bt"><button id="go">▶ Faire cette séance</button><button class="alt" id="qs">Scanner une autre séance</button><button class="del" id="xi" aria-label="Retirer cette séance">✕</button></div></div>`
 :`<div class="card"><h2>Séance de ton professeur</h2><p><small>Ton professeur affiche un QR code : scanne-le pour charger la séance et son chronomètre.</small></p><button id="qs">📷 Scanner le QR code de la séance</button></div>`;
 function vSeance(){const l=ses[0]||{};return vImpCarte()+`<form class="card" id="fs"><h2>Séance libre</h2>
@@ -50,7 +50,7 @@ function qrProf(s){try{SEQ.montrerQR({titre:'Montre ce QR à ton professeur',sou
  texte:SEQ.lien('r',{k:'R',v:1,d:F.map(f=>s[f[1]]??'')}),aide:"Ton professeur le scanne avec l'appli Step EPS Prof. Tu peux aussi lui envoyer ton fichier depuis l'onglet Carnet."})}catch(e){toast(e.message)}}
 function charger(txt){const r=SEQ.lire(txt);if(!r)return{ok:false,msg:"Ce QR code n'est pas une séance Step EPS"};if(r.t!='s')return{ok:false,msg:"C'est un QR de résultat : il se scanne dans l'appli du professeur"};
  if(r.o.cl&&prof?.classe&&norm(r.o.cl).replace(/ /g,'')!=norm(prof.classe).replace(/ /g,''))toast(`Attention : séance prévue pour la classe ${r.o.cl}`);
- imp=r.o;sv();setTimeout(()=>show('s'),50);return{ok:true,msg:'Séance chargée : '+(imp.t||'séance imposée')}}
+ imp=prepImp(r.o);sv();setTimeout(()=>show('s'),50);return{ok:true,msg:'Séance chargée : '+(imp.t||'séance imposée')}}
 /* ── Chronomètre séquencé ── */
 let ac=null;const bip=(f=880,d=.12,on=true)=>{if(!on)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.3,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)}catch{}};
 function chrono(Sx,done){const Q=SEQ.seq(Sx),tot=Q.reduce((t,x)=>t+x.d,0),fcs=[];let k=0,end=0,left=0,pause=false,son=true,lb=-1,wl=null,iv;
@@ -81,7 +81,7 @@ if(q('fp'))q('fp').onsubmit=e=>{e.preventDefault();const n=x=>q(x).value.trim();
 const fo=()=>{['fd','ff'].forEach(x=>q(x)&&(q('v'+x).textContent=q(x).value+' – '+FORME[q(x).value]))};document.querySelectorAll('#fd,#ff').forEach(r=>r.oninput=fo);
 const aff=s=>{const c=calc(s);if(q('res'))q('res').innerHTML=`FC max : <b>${c.mx||'–'}</b> · FCE visée : <b>${c.t||'–'}</b> · FC moyenne : <b>${c.m||'–'}</b> bpm<br><span class="pill ${vc(c.v)}">${c.v}</span>`};
 if(q('qs'))q('qs').onclick=()=>SEQ.scanner({titre:'Scanner la séance du professeur',onCode:charger});
-if(q('go'))q('go').onclick=()=>show('i');if(q('xi'))q('xi').onclick=()=>{if(confirm('Retirer cette séance du professeur ?')){imp=null;sv();show('s')}};if(q('bk'))q('bk').onclick=()=>show('s');
+if(q('go'))q('go').onclick=()=>show('i');if(q('oe'))q('oe').onclick=()=>ouvreEnch(imp.ench);if(q('xi'))q('xi').onclick=()=>{if(confirm('Retirer cette séance du professeur ?')){imp=null;sv();show('s')}};if(q('bk'))q('bk').onclick=()=>show('s');
 if(q('fs')){const get=()=>({...prof,date:q('date').value,fd:q('fd').value,obj:q('obj').value,sexe:q('sexe').value,age:q('age').value,fcRepos:q('fcRepos').value,int:q('int').value,
 fce1:q('fce1').value,fce2:q('fce2').value,fce3:q('fce3').value,fce4:q('fce4').value,fce5:q('fce5').value,res:q('res2').value.trim(),ff:q('ff').value});
 const u=()=>{fo();q('vint').textContent=q('int').value;aff(get())};q('fs').oninput=u;u();
@@ -104,5 +104,15 @@ if(q('rz'))q('rz').onclick=()=>{if(confirm('Effacer toutes tes séances et ton i
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 /* Séance reçue par lien (QR lu avec l'appareil photo du téléphone) */
 function lienRecu(){if(!/[#&][sr]=/.test(location.hash))return;const r=SEQ.lire(location.hash);history.replaceState(null,'',location.pathname+location.search);
- if(r?.t=='s'){imp=r.o;sv();toast('Séance du professeur chargée ✔')}else toast('Lien de séance illisible')}
-lienRecu();addEventListener('hashchange',()=>{lienRecu();show('s')});show('s');
+ if(r?.t=='s'){imp=prepImp(r.o);sv();toast('Séance du professeur chargée ✔')}else toast('Lien de séance illisible')}
+/* Séance reçue du professeur : l'enchaînement joint arrive en code compact (champ x : « nom|codes ») */
+function prepImp(o){if(o.x){const i=o.x.indexOf('|'),b=PASC.dec(o.x.slice(i+1));if(b.length)o.ench={nom:o.x.slice(0,i)||'Enchaînement du professeur',b};delete o.x}return o}
+/* Ouvre un enchaînement dans l'onglet Enchaînement (copie dans « Mes enchaînements » s'il n'y est pas) */
+function ouvreEnch(x){if(!x?.b?.length)return;const cle=JSON.stringify(x.b);let s=E.enchs.find(e=>JSON.stringify(e.b)==cle);
+ if(!s){s={id:uid(),nom:x.nom,b:x.b.map(L=>[...L]),date:today()};E.enchs.unshift(s)}E.cur={id:s.id,nom:s.nom,b:s.b.map(L=>[...L])};act=0;svE();show('e');toast(`« ${s.nom} » ouvert ✔`)}
+/* Branchements de l'outil d'enchaînement (js/enchainement.js) */
+window.ENCH_CIBLES=()=>[...ses.map((s,i)=>[String(i),`${new Date(s.date).toLocaleDateString('fr-FR')} · ${s.sti||OBJ[s.obj]||'séance libre'}${s.ench?' (déjà : '+s.ench.nom+')':''}`]),...(imp?[['imp','Séance du professeur à faire : '+(imp.t||'séance imposée')]]:[])];
+window.ENCH_ASSOCIE=(v,lien)=>{let lab;if(v=='imp'){imp.ench=lien;lab='séance du professeur'}else{const S=ses[+v];S.ench=lien;lab='séance du '+new Date(S.date).toLocaleDateString('fr-FR')}sv();return lab};
+/* Modèle importé (fichier ou bibliothèque) : blocs et enchaînements rangés, première séance chargée comme séance à faire */
+window.ENCH_IMPORT=m=>{ajouteModele(m);let t=BIB.resume(m)+' importé(s) ✔';if(m.seances.length){imp=m.seances[0];sv();t+=` · séance « ${imp.t||'séance'} » prête dans l'onglet Séance`}if($('#ench'))drawE();toast(t)};
+lienRecu();BIB.depuisLien(window.ENCH_IMPORT);addEventListener('hashchange',()=>{lienRecu();BIB.depuisLien(window.ENCH_IMPORT);show(tab)});show('s');

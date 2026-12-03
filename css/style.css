@@ -95,3 +95,6 @@ nav button{font-size:.92rem}
 @media(max-width:560px){.tiles{gap:5px}.tile{min-height:42px;padding:4px 6px 18px;border-radius:8px}.tile .tn{font-size:.74rem;line-height:1.1}.tile .tm{left:6px;bottom:3px;font-size:.66rem}
  .tile .inf{right:2px;bottom:2px;padding:0 6px;font-size:.66rem}.bz{min-height:42px;margin:6px 0 2px}.bloc{padding:8px;margin:10px 0}
  .actb{padding:7px 10px;font-size:.84rem}#ench h3{margin:10px 0 4px;font-size:.84rem}.leg{font-size:.74rem;gap:4px 10px}.pl{font-size:.84rem}.pl li{padding:1px 0}}
+/* ── Partage de modèles / bibliothèque VinZ'Neuron ── */
+.bib .bm{display:flex;flex-direction:column;gap:8px;margin-top:10px}.bib .bm button{margin:0;text-align:left}.bib .ck{display:flex;gap:8px;align-items:flex-start;font-weight:600}.bib .ck input{width:auto;margin-top:3px}
+a.btn.alt{background:#fff;color:var(--v);border:2px solid var(--v);text-decoration:none;padding:10px 14px;border-radius:12px;font:700 .95rem/1.2 inherit;display:inline-block}

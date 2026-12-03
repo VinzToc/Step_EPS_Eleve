@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.4.0",
+  "date": "2026-12-03",
+  "items": [
+   "Quand ton professeur joint un enchaînement à la séance, tu le reçois avec le QR code : bouton « Voir l'enchaînement » sur la carte de la séance.",
+   "Bouton « Partager… » sur les blocs et enchaînements (télécharger ou envoyer), et import des modèles StepEPS, y compris depuis la bibliothèque VinZ'Neuron."
+  ]
+ },
+ {
   "v": "1.3.2",
   "date": "2026-12-03",
   "items": [
