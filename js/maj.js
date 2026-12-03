@@ -6,7 +6,7 @@
 (function(){
 const SC=document.currentScript?.dataset||{},NOM=SC.nom||document.title,CACHE=SC.cache||'step-',ICO=SC.icone||'',CLES=(SC.cles||'').split(',').filter(Boolean),DON=SC.donnees||'Tes données restent sur ton appareil';
 const VL=typeof APP_VERSION=='string'?APP_VERSION:'0',SEG=(location.pathname.split('/').filter(Boolean)[0]||'racine').toLowerCase();
-const KA='maj:accueil:'+SEG,KV='maj:verif:'+SEG,KNV='EPS_NV_'+SEG,KFOOT='EPS_INSTALL_PLUS_TARD:'+SEG;
+const KA='maj:accueil:'+SEG,KV='maj:verif:'+SEG,KE='maj:essai:'+SEG,KNV='EPS_NV_'+SEG,KFOOT='EPS_INSTALL_PLUS_TARD:'+SEG;
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const cmp=(a,b)=>{a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
 const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch{return false}};
@@ -23,17 +23,19 @@ function ligne(){const p=document.getElementById('ver');if(!p)return;base0??=p.i
 /* ── Vérification de version : lit version.js en ligne et compare ── */
 let enCours=false;
 async function verifier(manuel){if(enCours)return;enCours=true;const b=document.getElementById('vchk');if(b&&manuel){b.disabled=true;b.textContent='Vérification…'}
- try{if(!navigator.onLine)throw Error('hors ligne');const r=await fetch('version.js?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);
+ try{if(!navigator.onLine)throw Error('hors ligne');const r=await fetch('version.js',{cache:'no-cache'});if(!r.ok)throw Error(r.status);
   const m=(await r.text()).match(/APP_VERSION\s*=\s*["']([\d.]+)["']/);if(!m)throw Error('version illisible');set(KV,String(Date.now()));
-  if(cmp(m[1],VL)>0)bandeau(m[1]);else if(manuel)toast(`✔ Tu as la dernière version (v${VL})`)}
+  if(cmp(m[1],VL)>0){const es=essai();if(es&&es.v==m[1]&&Date.now()-es.t<15*6e4){if(manuel)toast(`La v${m[1]} est en cours de publication : réessaie dans quelques minutes`)}else bandeau(m[1])}
+  else if(manuel)toast(`✔ Tu as la dernière version (v${VL})`)}
  catch(e){if(manuel)toast('Pas de connexion : impossible de vérifier les mises à jour')}
  finally{enCours=false;if(b){b.disabled=false;b.textContent='Vérifier les mises à jour'}}}
-function bandeau(vn){if(document.getElementById('majb'))return;const d=document.createElement('div');d.id='majb';d.setAttribute('role','alert');
+function bandeau(vn){if(document.getElementById('majb'))return;const d=document.createElement('div');d.id='majb';d.dataset.v=vn;d.setAttribute('role','alert');
  d.innerHTML=`<div><b>Nouvelle version v${vn} disponible</b><small>Tu as la v${VL}. Tes données sont conservées.</small></div><button type="button" id="majgo">Mettre à jour</button><button type="button" class="alt" id="majx" aria-label="Plus tard">Plus tard</button>`;
  document.body.append(d);d.querySelector('#majx').onclick=()=>d.remove();d.querySelector('#majgo').onclick=()=>mettreAJour(d)}
-async function mettreAJour(d){const go=d.querySelector('#majgo');go.disabled=true;go.textContent='Mise à jour…';let fait=false;const recharge=()=>{if(!fait){fait=true;location.reload()}};
+const essai=()=>{try{return JSON.parse(get(KE))}catch{return null}};
+async function mettreAJour(d){set(KE,JSON.stringify({v:d.dataset.v,t:Date.now()}));const go=d.querySelector('#majgo');go.disabled=true;go.textContent='Mise à jour…';let fait=false;const recharge=()=>{if(!fait){fait=true;location.reload()}};
  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg){navigator.serviceWorker.addEventListener('controllerchange',recharge);await reg.update();
-   const k=await caches.keys();await Promise.all(k.filter(x=>x.startsWith(CACHE)&&x!==CACHE+'v'+VL).map(x=>caches.delete(x)))}}catch{}
+   const k=await caches.keys();await Promise.all(k.filter(x=>x.startsWith(CACHE)).map(x=>caches.delete(x)))}}catch{}
  setTimeout(recharge,2500)}
 
 /* ── Proposition d'installation ── */
@@ -53,7 +55,7 @@ function installer(){if(standalone())return toast(NOM+' est déjà installée su
  ov.querySelector('#insgo').onclick=async()=>{if(!evt)return;const e=evt;evt=null;e.prompt();try{const c=await e.userChoice;if(c?.outcome=='accepted')set(KA,'installee')}catch{}fermerIns()}}
 
 /* ── Au lancement ── */
-function lancement(){ligne();if(standalone())set(KA,get(KA)||'installee');
+function lancement(){ligne();const es=essai();if(es&&cmp(VL,es.v)>=0){try{localStorage.removeItem(KE)}catch{}setTimeout(()=>toast(`✔ ${NOM} est à jour (v${VL})`),600)}if(standalone())set(KA,get(KA)||'installee');
  /* Première ouverture : on propose l'installation (et pas la fenêtre « Nouveautés », inutile pour un nouvel utilisateur) */
  const neuf=!get(KA)&&!get(KNV)&&!CLES.some(k=>get(k));
  if(neuf){set(KNV,VL);set(KFOOT,String(Date.now()));set(KA,'propose');if(!standalone())setTimeout(installer,700)}else if(!get(KA))set(KA,'ancien');

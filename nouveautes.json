@@ -1,5 +1,12 @@
 [
  {
+  "v": "1.3.2",
+  "date": "2026-12-03",
+  "items": [
+   "Mise à jour corrigée : le bandeau « Nouvelle version disponible » ne réapparaît plus une fois la mise à jour faite, et un message confirme que l'appli est à jour."
+  ]
+ },
+ {
   "v": "1.3.1",
   "date": "2026-12-03",
   "items": [
