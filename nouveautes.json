@@ -1,5 +1,19 @@
 [
  {
+  "v": "1.3.0",
+  "date": "2026-12-03",
+  "titre": "Compose ton enchaînement de STEP",
+  "items": [
+   "Nouvel onglet « Enchaînement » : 35 pas de STEP (pas de base en vert, variantes en bleu, variantes en tournant en jaune, variantes haute intensité en rouge), sous forme de rectangles plus ou moins longs selon leur nombre de temps.",
+   "Glisse les pas sur un bloc (appui long puis glisser sur téléphone) ou touche un pas pour l'ajouter au bloc sélectionné. Chaque bloc fait exactement 32 temps : un pas trop long est refusé.",
+   "Jusqu'à 5 blocs avec le bouton « Ajouter un bloc ». Chaque bloc peut être sauvegardé, téléchargé ou partagé, puis réimporté.",
+   "Bouton « infos » sur chaque pas : description, schéma, repères et critères de réalisation.",
+   "Sauvegarde ton enchaînement complet et associe-le à une séance de ton carnet ou à la séance de ton professeur.",
+   "Vérification des mises à jour au lancement : un bandeau propose « Mettre à jour » dès qu'une nouvelle version est en ligne. Le numéro de version et un bouton « Vérifier les mises à jour » sont en bas de page.",
+   "À la première ouverture, StepCarnet propose de s'installer sur l'appareil (bouton Installer, ou marche à suivre sur iPhone / iPad). Le bouton « Installer l'appli » reste disponible en bas de page."
+  ]
+ },
+ {
   "v": "1.2.0",
   "date": "2026-12-02",
   "titre": "Séances imposées par l'enseignant",

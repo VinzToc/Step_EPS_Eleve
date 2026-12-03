@@ -2,7 +2,7 @@ const P='step:profil',S='step:seances',I='step:imposee';let prof=ld(P,null),ses=
 const sv=()=>{localStorage[P]=JSON.stringify(prof);localStorage[S]=JSON.stringify(ses);imp?localStorage[I]=JSON.stringify(imp):localStorage.removeItem(I)};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 function show(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t||(t=='i'||t=='f')&&b.dataset.t=='s'));
-$('#app').innerHTML=(!prof||t=='p')?vProfil():t=='i'&&imp?vImposee():t=='f'&&fin?vFin():t=='c'?vCarnet():vSeance();bind();scrollTo(0,0)}
+$('#app').innerHTML=(!prof||t=='p')?vProfil():t=='i'&&imp?vImposee():t=='f'&&fin?vFin():t=='c'?vCarnet():t=='e'?vEnch():vSeance();bind();if($('#ench'))drawE();scrollTo(0,0)}
 const vProfil=()=>`<form class="card" id="fp"><h2>Mon identité</h2><small>Ces informations identifient ton fichier pour ton professeur. Elles restent sur ton appareil.</small>
 <label>NOM<input id="nom" required autocomplete="family-name" value="${esc(prof?.nom)}"></label><label>Prénom<input id="prenom" required autocomplete="given-name" value="${esc(prof?.prenom)}"></label>
 <label>Classe<input id="classe" required placeholder="ex : 1MELEC1" value="${esc(prof?.classe)}"></label><button>Enregistrer</button></form>`;
@@ -11,7 +11,7 @@ const params=l=>`<div class="g"><label>Sexe<select id="sexe" required><option va
 <label>Âge<input type="number" id="age" min="10" max="80" required value="${l.age||''}"></label><label>FC repos (bpm)<input type="number" id="fcRepos" min="40" max="100" required value="${l.fcRepos||''}"></label></div>`;
 /* ── Carte « séance du professeur » ── */
 const vImpCarte=()=>imp?`<div class="card imp"><p class="k">Séance de ton professeur</p><h2>${esc(imp.t||'Séance imposée')}</h2>
-<p><b>${OBJ[imp.o]||''}</b> · intensité visée ${imp.i} % · durée ${SEQ.fmtL(SEQ.duree(imp))}</p><p>${SEQ.resume(imp)}</p>${SEQ.frise(imp)}${imp.c?`<p class="res">${esc(imp.c)}</p>`:''}
+<p><b>${OBJ[imp.o]||''}</b> · intensité visée ${imp.i} % · durée ${SEQ.fmtL(SEQ.duree(imp))}</p><p>${SEQ.resume(imp)}</p>${SEQ.frise(imp)}${imp.c?`<p class="res">${esc(imp.c)}</p>`:''}${imp.ench?`<p>🎵 Enchaînement associé : <b>${esc(imp.ench.nom)}</b> (${imp.ench.b.length} bloc${imp.ench.b.length>1?'s':''})</p>`:''}
 <div class="bt"><button id="go">▶ Faire cette séance</button><button class="alt" id="qs">Scanner une autre séance</button><button class="del" id="xi" aria-label="Retirer cette séance">✕</button></div></div>`
 :`<div class="card"><h2>Séance de ton professeur</h2><p><small>Ton professeur affiche un QR code : scanne-le pour charger la séance et son chronomètre.</small></p><button id="qs">📷 Scanner le QR code de la séance</button></div>`;
 function vSeance(){const l=ses[0]||{};return vImpCarte()+`<form class="card" id="fs"><h2>Séance libre</h2>
@@ -42,7 +42,7 @@ return`<div class="card"><h2>Mon carnet</h2><div class="s"><div><b>${ses.length}
 ${L.length?`<div class="card"><h2>FC moyenne par séance <small>(tirets = FCE visée)</small></h2><div class="bars">${L.map(s=>{const c=calc(s);return`<div style="height:${Math.min(100,c.m/220*100)}%;${c.v=='validé'?'background:var(--mint)':''}"><b>${c.m}</b>${c.t?`<i style="bottom:${c.t/c.m*100}%"></i>`:''}</div>`}).join('')}</div></div>`:''}
 <div class="card"><h2>Historique</h2>${ses.map((s,i)=>{const c=calc(s);return`<p style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${new Date(s.date).toLocaleDateString('fr-FR')}</b> · ${OBJ[s.obj]||''} · ${c.m} bpm <span class="pill ${vc(c.v)}">${c.v}</span>
 ${s.sid?`<br><span class="pill" style="background:var(--v)">Prof : ${esc(s.sti||'séance imposée')}</span> <small>séries ${s.sr}/${s.sn} · FC ${esc(String(s.fcs).replace(/-/g,' · '))}</small>`:''}
-<br><small>${esc(s.res)}</small><br><button class="alt" style="padding:6px 10px;margin:6px 6px 0 0" data-q="${i}">QR pour le prof</button><button class="del" data-d="${i}" aria-label="Supprimer">✕</button></p>`}).join('')||'<small>Aucune séance.</small>'}</div>
+${s.ench?`<br><span class="pill" style="background:var(--pink)">🎵 ${esc(s.ench.nom)}</span> <small>${s.ench.b.length} bloc${s.ench.b.length>1?'s':''} de 32 temps</small>`:''}<br><small>${esc(s.res)}</small><br><button class="alt" style="padding:6px 10px;margin:6px 6px 0 0" data-q="${i}">QR pour le prof</button><button class="del" data-d="${i}" aria-label="Supprimer">✕</button></p>`}).join('')||'<small>Aucune séance.</small>'}</div>
 <div class="card"><h2>Envoyer mon carnet</h2><div class="bt"><button id="ex" ${ses.length?'':'disabled'}>Fichier Excel (.xlsx)</button><button class="alt" id="exj" ${ses.length?'':'disabled'}>.json</button><button class="alt" id="exc" ${ses.length?'':'disabled'}>.csv</button></div>
 <p><small>Envoie le fichier à ton professeur, ou montre-lui le « QR pour le prof » d'une séance.</small></p><div class="bt" style="margin-top:12px"><button class="alt" id="mp">Modifier mon identité</button> <button class="alt" id="rz">Tout effacer</button></div></div>`}
 /* ── QR code de résultat (lu par l'appli prof ou par n'importe quel appareil photo) ── */
@@ -90,7 +90,7 @@ if(q('fi')){const get=()=>({sexe:q('sexe').value,age:q('age').value,fcRepos:q('f
 q('fi').onsubmit=e=>{e.preventDefault();const pre={...get(),fd:q('fd').value,date:today()},Sx=imp;chrono(Sx,r=>{fin={S:Sx,pre,...r};show('f')})}}
 if(q('ff2')){const get=()=>{const S=fin.S,f=[...document.querySelectorAll('.fcs')].map(i=>i.value.trim()).slice(0,fin.sr),ff=f.filter(Boolean);
  return{...prof,date:fin.pre.date,fd:fin.pre.fd,obj:String(S.o),sexe:fin.pre.sexe,age:fin.pre.age,fcRepos:fin.pre.fcRepos,int:String(S.i),
- fce1:ff[0]||'',fce2:ff[1]||'',fce3:ff[2]||'',fce4:ff[3]||'',fce5:ff[4]||'',res:q('res2').value.trim(),ff:q('ff').value,sid:S.id,sti:S.t||'',sn:String(S.n),sr:String(fin.sr),fcs:f.map(x=>x||'?').join('-').replace(/(-\?)+$/,'')}};
+ fce1:ff[0]||'',fce2:ff[1]||'',fce3:ff[2]||'',fce4:ff[3]||'',fce5:ff[4]||'',res:q('res2').value.trim(),ff:q('ff').value,sid:S.id,sti:S.t||'',...(S.ench?{ench:S.ench}:{}),sn:String(S.n),sr:String(fin.sr),fcs:f.map(x=>x||'?').join('-').replace(/(-\?)+$/,'')}};
  q('ff2').oninput=()=>{fo();aff(get())};aff(get());
  q('ff2').onsubmit=e=>{e.preventDefault();const s=get(),i=ses.findIndex(x=>x.sid==s.sid&&x.date==s.date);if(i>=0)ses.splice(i,1);ses.unshift(s);imp=null;fin=null;sv();toast('Séance enregistrée ✔');show('c');qrProf(s)}}
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer cette séance ?')){ses.splice(+b.dataset.d,1);sv();show('c')}});
