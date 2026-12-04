@@ -1,11 +1,13 @@
 const P='step:profil',S='step:seances',I='step:imposee';let prof=ld(P,null),ses=ld(S,[]),imp=ld(I,null),tab='s',fin=null;
+let besoinId=false;
 const sv=()=>{localStorage[P]=JSON.stringify(prof);localStorage[S]=JSON.stringify(ses);imp?localStorage[I]=JSON.stringify(imp):localStorage.removeItem(I)};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 function show(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t||(t=='i'||t=='f')&&b.dataset.t=='s'));
-$('#app').innerHTML=(!prof||t=='p')?vProfil():t=='i'&&imp?vImposee():t=='f'&&fin?vFin():t=='c'?vCarnet():t=='e'?vEnch():vSeance();bind();if($('#ench'))drawE();scrollTo(0,0)}
-const vProfil=()=>`<form class="card" id="fp"><h2>Mon identité</h2><small>Ces informations identifient ton fichier pour ton professeur. Elles restent sur ton appareil.</small>
-<label>NOM<input id="nom" required autocomplete="family-name" value="${esc(prof?.nom)}"></label><label>Prénom<input id="prenom" required autocomplete="given-name" value="${esc(prof?.prenom)}"></label>
-<label>Classe<input id="classe" required placeholder="ex : 1MELEC1" value="${esc(prof?.classe)}"></label><button>Enregistrer</button></form>`;
+$('#app').innerHTML=((prof&&!besoinId&&t!='p')?`<div class="qui">👤 <b>${esc(prof.prenom)} ${esc(prof.nom)}</b>${prof.classe?' · '+esc(prof.classe):''} <button type="button" class="alt mini" id="chg">Ce n'est pas moi</button></div>`:'')+((!prof||besoinId||t=='p')?vProfil():t=='i'&&imp?vImposee():t=='f'&&fin?vFin():t=='c'?vCarnet():t=='e'?vEnch():vSeance());bind();if($('#ench'))drawE();scrollTo(0,0)}
+const vProfil=()=>{const p=besoinId?null:prof;return`<form class="card" id="fp"><h2>${besoinId?'👤 Qui es-tu ?':'Mon identité'}</h2>
+<small>${besoinId?"Tu n'es pas identifié(e) dans MesAppsEPS Élève sur cet appareil. Indique ton nom : il servira à toutes tes applis EPS et identifiera tes séances pour ton professeur.":"Ces informations identifient tes séances pour ton professeur. Elles restent sur cet appareil et valent pour toutes tes applis MesAppsEPS Élève."}</small>
+<label>NOM<input id="nom" required autocomplete="family-name" value="${esc(p?.nom)}"></label><label>Prénom<input id="prenom" required autocomplete="given-name" value="${esc(p?.prenom)}"></label>
+<label>Classe<input id="classe" required placeholder="ex : 1MELEC1" value="${esc(p?.classe)}"></label><button>${besoinId?"C'est moi, continuer":'Enregistrer'}</button></form>`};
 const formeR=(id,v=3)=>`<label>${id=='fd'?'Forme en début de séance':'Forme en fin de séance'} : <span id="v${id}">${v} – ${FORME[v]}</span><input type="range" id="${id}" min="1" max="5" value="${v}"></label>`;
 const params=l=>`<div class="g"><label>Sexe<select id="sexe" required><option value="">…</option><option value="M" ${l.sexe=='M'?'selected':''}>Masculin</option><option value="F" ${l.sexe=='F'?'selected':''}>Féminin</option></select></label>
 <label>Âge<input type="number" id="age" min="10" max="80" required value="${l.age||''}"></label><label>FC repos (bpm)<input type="number" id="fcRepos" min="40" max="100" required value="${l.fcRepos||''}"></label></div>`;
@@ -48,22 +50,24 @@ ${s.ench?`<br><span class="pill" style="background:var(--pink)">🎵 ${esc(s.enc
 /* ── QR code de résultat (lu par l'appli prof ou par n'importe quel appareil photo) ── */
 function qrProf(s){try{SEQ.montrerQR({titre:'Montre ce QR à ton professeur',sous:`<b>${esc(s.nom)} ${esc(s.prenom)}</b> · ${esc(s.classe)} · ${new Date(s.date).toLocaleDateString('fr-FR')}${s.sti?' · '+esc(s.sti):''}`,
  texte:SEQ.lien('r',{k:'R',v:1,d:F.map(f=>s[f[1]]??'')}),aide:"Ton professeur le scanne avec l'appli Step EPS Prof. Tu peux aussi lui envoyer ton fichier depuis l'onglet Carnet."})}catch(e){toast(e.message)}}
-function charger(txt){const r=SEQ.lire(txt);if(!r)return{ok:false,msg:"Ce QR code n'est pas une séance Step EPS"};if(r.t!='s')return{ok:false,msg:"C'est un QR de résultat : il se scanne dans l'appli du professeur"};
+function charger(txt){const r=SEQ.lire(txt);if(!r)return{ok:false,msg:"Ce QR code n'est pas une séance Step EPS"};if(r.t=='b')return recoitQR(r.o);if(r.t!='s')return{ok:false,msg:"C'est un QR de résultat : il se scanne dans l'appli du professeur"};
  if(r.o.cl&&prof?.classe&&norm(r.o.cl).replace(/ /g,'')!=norm(prof.classe).replace(/ /g,''))toast(`Attention : séance prévue pour la classe ${r.o.cl}`);
  imp=prepImp(r.o);sv();setTimeout(()=>show('s'),50);return{ok:true,msg:'Séance chargée : '+(imp.t||'séance imposée')}}
 /* ── Chronomètre séquencé ── */
 let ac=null;const bip=(f=880,d=.12,on=true)=>{if(!on)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.3,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)}catch{}};
 function chrono(Sx,done){const Q=SEQ.seq(Sx),tot=Q.reduce((t,x)=>t+x.d,0),fcs=[];let k=0,end=0,left=0,pause=false,son=true,lb=-1,wl=null,iv;
+ /* Minute de pouls après chaque travail (seance.js) : l'élève compte ses pulsations 30 s, les note, la FC = pulsations × 2 (dernière valeur de la série retenue) */
+ const cps=[];
  try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
  const lock=async()=>{try{wl=await navigator.wakeLock?.request('screen')}catch{}},vis=()=>{if(document.visibilityState=='visible'){lock();tick()}};lock();document.addEventListener('visibilitychange',vis);
  const o=document.createElement('div');o.className='chr';o.setAttribute('role','timer');o.innerHTML=`<div class="chr-top"><span>${esc(Sx.t||'Séance')}</span><button id="cM" aria-label="Couper le son">🔊</button></div>
  <div class="chr-l" id="cL"></div><div class="chr-t" id="cT">0:00</div><div class="chr-n" id="cN"></div><div class="chr-nx" id="cX"></div>
- <div class="chr-fc" id="cF" hidden><label>Ma FC après la série <b id="cFi"></b> (bpm)<input id="cFv" type="number" inputmode="numeric" min="40" max="230"></label></div>
+ <div class="chr-fc" id="cF" hidden><label>Pulsations comptées en 30 s <small>(série <b id="cFi"></b>)</small><input id="cFv" type="number" inputmode="numeric" min="15" max="120"></label><b class="bpm" id="cFb"></b></div>
  <div class="chr-bar"><i id="cB"></i></div><div class="chr-btn"><button id="cP">⏸ Pause</button><button class="alt" id="cS">Passer ⏭</button><button class="alt" id="cQ">Arrêter</button></div>`;document.body.append(o);
- const g=id=>o.querySelector('#'+id),fcIn=g('cFv');fcIn.oninput=()=>{const x=Q[k];if(x?.fc)fcs[x.i-1]=fcIn.value};
+ const g=id=>o.querySelector('#'+id),fcIn=g('cFv'),bpm=()=>{const v=+fcIn.value;g('cFb').textContent=v?`= ${v*2} bpm`:''};fcIn.oninput=()=>{const x=Q[k];if(x?.fc){cps[x.i-1]=fcIn.value;fcs[x.i-1]=fcIn.value?String(fcIn.value*2):''}bpm()};
  const entre=()=>{const x=Q[k];lb=-1;bip(x.p=='w'?1320:660,.45,son);navigator.vibrate?.(x.p=='w'?[200,80,200]:400);o.className='chr p-'+x.p+(pause?' pause':'');g('cL').textContent=x.l;
   g('cN').textContent=x.i?`Série ${x.i} / ${Sx.n}`+((Sx.rp||1)>1?` · Répétition ${x.j} / ${Sx.rp}`:''):'';const n=Q[k+1];g('cX').textContent=n?`Ensuite : ${n.l} ${SEQ.fmtL(n.d)}`:'Dernière phase';
-  g('cF').hidden=!x.fc;if(x.fc){g('cFi').textContent=x.i;fcIn.value=fcs[x.i-1]||''}};
+  g('cF').hidden=!x.fc;if(x.fc){const neuf=Q[k-1]?.p=='pc';g('cFi').textContent=x.i;fcIn.value=neuf?'':cps[x.i-1]||'';bpm();if(neuf)setTimeout(()=>fcIn.focus(),50)}};
  const sr=()=>{let n=0;Q.forEach((x,i)=>{if(x.p=='w'&&x.j==(Sx.rp||1)&&(i<k||k>=Q.length))n=Math.max(n,x.i)});return n};
  const stop=()=>{clearInterval(iv);document.removeEventListener('visibilitychange',vis);try{wl?.release()}catch{}o.remove()};
  const termine=()=>{k=Q.length;stop();bip(1320,.8,son);navigator.vibrate?.([300,100,300,100,300]);done({fcs,sr:sr()})};
@@ -77,7 +81,8 @@ function chrono(Sx,done){const Q=SEQ.seq(Sx),tot=Q.reduce((t,x)=>t+x.d,0),fcs=[]
  end=Date.now()+Q[0].d*1000;entre();tick();iv=setInterval(tick,200)}
 /* ── Événements ── */
 function bind(){const q=id=>$('#'+id);
-if(q('fp'))q('fp').onsubmit=e=>{e.preventDefault();const n=x=>q(x).value.trim();prof={nom:n('nom').toUpperCase(),prenom:n('prenom'),classe:n('classe').toUpperCase()};sv();show('s')};
+if(q('fp'))q('fp').onsubmit=async e=>{e.preventDefault();const n=x=>q(x).value.trim(),p={nom:n('nom').toUpperCase(),prenom:n('prenom'),classe:n('classe').toUpperCase()};
+ try{await window.ELEVE?.definir(p)}catch{}changeEspace(prof,p);prof=p;besoinId=false;sv();show('s');toast(`Bonjour ${p.prenom} 👋`)};
 const fo=()=>{['fd','ff'].forEach(x=>q(x)&&(q('v'+x).textContent=q(x).value+' – '+FORME[q(x).value]))};document.querySelectorAll('#fd,#ff').forEach(r=>r.oninput=fo);
 const aff=s=>{const c=calc(s);if(q('res'))q('res').innerHTML=`FC max : <b>${c.mx||'–'}</b> · FCE visée : <b>${c.t||'–'}</b> · FC moyenne : <b>${c.m||'–'}</b> bpm<br><span class="pill ${vc(c.v)}">${c.v}</span>`};
 if(q('qs'))q('qs').onclick=()=>SEQ.scanner({titre:'Scanner la séance du professeur',onCode:charger});
@@ -99,12 +104,12 @@ const nom=x=>`Step_${prof.nom}_${prof.prenom}_${prof.classe}.${x}`.replace(/\s+/
 if(q('ex'))q('ex').onclick=()=>partage(nom('xlsx'),XL.write([HEAD,...ses.map(rowOf)],'Step'),XL.MIME);
 if(q('exj'))q('exj').onclick=()=>partage(nom('json'),JSON.stringify({app:'StepCarnet',version:1,eleve:prof,seances:ses},null,1),'application/json');
 if(q('exc'))q('exc').onclick=()=>partage(nom('csv'),csvOut([HEAD,...ses.map(rowOf)]),'text/csv');
-if(q('mp'))q('mp').onclick=()=>show('p');
-if(q('rz'))q('rz').onclick=()=>{if(confirm('Effacer toutes tes séances et ton identité de cet appareil ?')){ses=[];prof=null;imp=null;localStorage.removeItem(P);localStorage.removeItem(S);localStorage.removeItem(I);show('s')}}}
+if(q('mp'))q('mp').onclick=()=>show('p');if(q('chg'))q('chg').onclick=()=>{window.ELEVE?.changer();besoinId=true;show('p')};
+if(q('rz'))q('rz').onclick=()=>{window.ELEVE?.changer();if(confirm('Effacer toutes tes séances et ton identité de cet appareil ?')){ses=[];prof=null;imp=null;localStorage.removeItem(P);localStorage.removeItem(S);localStorage.removeItem(I);show('s')}}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 /* Séance reçue par lien (QR lu avec l'appareil photo du téléphone) */
-function lienRecu(){if(!/[#&][sr]=/.test(location.hash))return;const r=SEQ.lire(location.hash);history.replaceState(null,'',location.pathname+location.search);
- if(r?.t=='s'){imp=prepImp(r.o);sv();toast('Séance du professeur chargée ✔')}else toast('Lien de séance illisible')}
+function lienRecu(){if(!/[#&][srb]=/.test(location.hash))return;const r=SEQ.lire(location.hash);history.replaceState(null,'',location.pathname+location.search);
+ if(r?.t=='s'){imp=prepImp(r.o);sv();toast('Séance du professeur chargée ✔')}else if(r?.t=='b'){const x=recoitQR(r.o);toast(x.msg);if(x.ok)setTimeout(()=>show('e'),60)}else toast('Lien de séance illisible')}
 /* Séance reçue du professeur : l'enchaînement joint arrive en code compact (champ x : « nom|codes ») */
 function prepImp(o){if(o.x){const i=o.x.indexOf('|'),b=PASC.dec(o.x.slice(i+1));if(b.length)o.ench={nom:o.x.slice(0,i)||'Enchaînement du professeur',b};delete o.x}return o}
 /* Ouvre un enchaînement dans l'onglet Enchaînement (copie dans « Mes enchaînements » s'il n'y est pas) */
@@ -115,4 +120,15 @@ window.ENCH_CIBLES=()=>[...ses.map((s,i)=>[String(i),`${new Date(s.date).toLocal
 window.ENCH_ASSOCIE=(v,lien)=>{let lab;if(v=='imp'){imp.ench=lien;lab='séance du professeur'}else{const S=ses[+v];S.ench=lien;lab='séance du '+new Date(S.date).toLocaleDateString('fr-FR')}sv();return lab};
 /* Modèle importé (fichier ou bibliothèque) : blocs et enchaînements rangés, première séance chargée comme séance à faire */
 window.ENCH_IMPORT=m=>{ajouteModele(m);let t=BIB.resume(m)+' importé(s) ✔';if(m.seances.length){imp=m.seances[0];sv();t+=` · séance « ${imp.t||'séance'} » prête dans l'onglet Séance`}if($('#ench'))drawE();toast(t)};
+/* ── Identité : celle du portail MesAppsEPS Élève (eleve-core.js), commune aux applis élèves de l'appareil.
+   Tablette partagée : le carnet et les enchaînements sont rangés par élève et retrouvés quand il se réidentifie. ── */
+const cleId=p=>p?norm(p.nom+' '+p.prenom).replace(/\s+/g,'_'):'',ESP=['step:seances','step:ench'];
+function changeEspace(a,b){if(a&&cleId(a)==cleId(b))return;const range=ESP.some(k=>localStorage.getItem(k+'@'+cleId(b))!=null);
+ if(a)ESP.forEach(k=>{const v=localStorage.getItem(k);v!=null?localStorage.setItem(k+'@'+cleId(a),v):localStorage.removeItem(k+'@'+cleId(a))});else if(!range)return;
+ ESP.forEach(k=>{const v=localStorage.getItem(k+'@'+cleId(b));v!=null?localStorage.setItem(k,v):localStorage.removeItem(k);localStorage.removeItem(k+'@'+cleId(b))});
+ ses=ld(S,[]);E=ld(EK,null)||{cur:{nom:'',b:[[]]},blocs:[],enchs:[]};E.cur??={nom:'',b:[[]]};E.blocs??=[];E.enchs??=[];if(!E.cur.b?.length)E.cur.b=[[]];act=0;fin=null}
+async function identite(){if(!window.ELEVE)return;let c=null;try{c=await ELEVE.courant()}catch{}
+ if(!c){if(!besoinId){besoinId=true;show(tab)}return}const p={nom:c.nom.toUpperCase(),prenom:c.prenom,classe:(c.classe||prof?.classe||'').toUpperCase()};
+ if(!prof||besoinId||cleId(prof)!=cleId(p)||prof.classe!=p.classe){changeEspace(prof,p);prof=p;besoinId=false;sv();show(tab=='p'?'s':tab)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')identite()});identite();
 lienRecu();BIB.depuisLien(window.ENCH_IMPORT);addEventListener('hashchange',()=>{lienRecu();BIB.depuisLien(window.ENCH_IMPORT);show(tab)});show('s');

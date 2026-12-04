@@ -36,7 +36,7 @@ function drawE(){const el=$('#ench');if(!el)return;const C=E.cur,B=C.b;if(act>=B
  <label>Associer à une séance<select id="eas"><option value="">${ops.length?'Choisir une séance…':'Aucune séance pour l\'instant'}</option>${ops.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select></label><button class="alt" id="ea" type="button" ${ops.length?'':'disabled'}>Associer cet enchaînement à la séance</button></div>
  <div class="card"><h2>Mes blocs sauvegardés</h2>${E.blocs.map((s,i)=>`<div class="sv"><div><b>${esc(s.nom)}</b> <small>${tps(s.p)} temps</small>${frise(s.p)}</div><div class="bt"><button class="mini" data-ku="${i}" type="button">Utiliser</button><button class="alt mini" data-kp="${i}" type="button">Partager…</button><button class="del" data-kx="${i}" type="button" aria-label="Supprimer ${esc(s.nom)}">✕</button></div></div>`).join('')||'<small>Aucun bloc sauvegardé : utilise « Sauvegarder » sur un bloc.</small>'}
  <h2 style="margin-top:18px">Mes enchaînements</h2>${E.enchs.map((s,i)=>`<div class="sv"><div><b>${esc(s.nom)}</b> <small>${s.b.length} bloc${s.b.length>1?'s':''}${s.seance?' · séance du '+esc(s.seance):''}</small>${s.b.map(frise).join('')}</div><div class="bt"><button class="mini" data-xo="${i}" type="button">Ouvrir</button><button class="alt mini" data-xp="${i}" type="button">Partager…</button><button class="del" data-xx="${i}" type="button" aria-label="Supprimer ${esc(s.nom)}">✕</button></div></div>`).join('')||'<small>Aucun enchaînement sauvegardé.</small>'}
- <div class="bt" style="margin-top:14px"><button class="alt" id="ei" type="button">Importer un modèle (.json)</button></div><input type="file" id="eif" accept=".json,application/json" multiple hidden></div>`;
+ <div class="bt" style="margin-top:14px"><button class="alt" id="eq" type="button">📷 Scanner un bloc (QR)</button><button class="alt" id="ei" type="button">Importer un modèle (.json)</button></div><input type="file" id="eif" accept=".json,application/json" multiple hidden></div>`;
  bindE()}
 
 /* ── Ajout / déplacement avec la règle des 32 temps ── */
@@ -90,6 +90,14 @@ function infos(id){const p=PX[id],f=FICHES[p.fiche],o=document.createElement('di
 /* ── Fichiers : modèle StepEPS (js/biblio.js), lisible par les deux applis et par la bibliothèque VinZ'Neuron ── */
 const parts=(m)=>BIB.menu(m,{biblio:!!window.ENCH_BIBLIO});
 const mBloc=(nom,p)=>BIB.modele({nom,blocs:[{nom,pas:p}]}),mEnch=(nom,b)=>BIB.modele({nom,enchainements:[{nom,b}]});
+/* QR de bloc ou d'enchaînement (SEQ.lire → {k:'B', n:nom, c:codes compacts, e:1 si enchaînement}) → ajouté à « Mes blocs » ou « Mes enchaînements » */
+function recoitQR(o){const b=PASC.dec(o.c).slice(0,MAXB),nom=String(o.n||(o.e?'Enchaînement reçu':'Bloc reçu')).slice(0,40);
+ if(!b.length||b.some(L=>tps(L)>BT))return{ok:false,msg:'QR de bloc illisible'};const cle=JSON.stringify(b);
+ if(o.e){if(E.enchs.some(x=>JSON.stringify(x.b)==cle))return{ok:true,msg:`« ${nom} » est déjà dans tes enchaînements`};E.enchs.unshift({id:uid(),nom,b,date:tdy()})}
+ else{let n=0;b.forEach(L=>{if(!E.blocs.some(x=>JSON.stringify(x.p)==JSON.stringify(L))){E.blocs.unshift({id:uid(),nom,p:L});n++}});if(!n)return{ok:true,msg:`« ${nom} » est déjà dans tes blocs`}}
+ svE();drawE();return{ok:true,msg:`${o.e?'Enchaînement':'Bloc'} « ${nom} » ajouté à tes ${o.e?'enchaînements':'blocs sauvegardés'} ✔`}}
+window.recoitQR=recoitQR;
+const scanBloc=()=>SEQ.scanner({titre:'Scanner un bloc ou un enchaînement',continu:true,onCode:txt=>{const r=SEQ.lire(txt);return r?.t=='b'?recoitQR(r.o):{ok:false,msg:"Ce QR code n'est pas un bloc ni un enchaînement de step"}}});
 /* Ajoute les blocs et enchaînements d'un modèle lu par BIB.lire */
 function ajouteModele(m){m.blocs.forEach(b=>E.blocs.unshift({id:uid(),nom:b.nom,p:b.p}));m.enchs.forEach(e=>E.enchs.unshift({id:uid(),nom:e.nom,b:e.b,date:tdy()}));svE();drawE();return m.blocs.length+m.enchs.length}
 async function importe(files){for(const f of files){try{const m=BIB.lire(JSON.parse(await f.text()));
@@ -123,4 +131,4 @@ function bindE(){const q=id=>$('#'+id),A=(s,f)=>document.querySelectorAll('#ench
  q('enw').onclick=()=>{if(tps(C.b.flat())&&!confirm('Commencer un nouvel enchaînement ? (pense à sauvegarder celui-ci)'))return;E.cur={nom:'',b:[[]]};act=0;svE();drawE()};
  q('ea').onclick=()=>{const v=q('eas').value;if(!v)return toast('Choisis une séance');if(!tps(C.b.flat()))return toast('Ajoute au moins un pas');if(typeof ENCH_ASSOCIE!='function')return;const s=sauveEnch();if(!s)return;
   const lab=ENCH_ASSOCIE(v,{id:s.id,nom:s.nom,b:s.b});s.seance=lab;svE();drawE();toast(`Enchaînement associé : ${lab} ✔`)};
- q('ei').onclick=()=>q('eif').click();q('eif').onchange=e=>{importe([...e.target.files]);e.target.value=''}}
+ q('eq').onclick=scanBloc;q('ei').onclick=()=>q('eif').click();q('eif').onchange=e=>{importe([...e.target.files]);e.target.value=''}}

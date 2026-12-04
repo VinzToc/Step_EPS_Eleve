@@ -2,15 +2,16 @@
    · Lien / QR code : l'enseignant code la séance dans une adresse https://…/Step_EPS_Eleve/#s=… ; l'élève renvoie son résultat
      dans https://…/Step_EPS_Prof/#r=…  → n'importe quel appareil photo de smartphone sait lire ce QR (simple lien web).
    · Lecteur de QR intégré : BarcodeDetector quand le navigateur l'offre, sinon jsQR (chargé à la demande), photo ou saisie en secours.
-   · Chronologie : préparation → échauffement → séries × répétitions (travail / récup) → récup entre séries → retour au calme. */
+   · Chronologie : préparation → échauffement → séries × répétitions (travail → minute de pouls → récup) → récup entre séries → retour au calme.
+   · Minute de pouls, ajoutée d'office après CHAQUE période de travail : 15 s pour se préparer, 30 s de prise de pouls, 15 s pour noter sa FC (récupération). */
 const SEQ=(()=>{
 const URLS={eleve:new URL('../Step_EPS_Eleve/',location.href).href,prof:new URL('../Step_EPS_Prof/',location.href).href};
 const b64e=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))))};
-const lien=(t,o)=>(t=='s'?URLS.eleve:URLS.prof)+'#'+t+'='+b64e(o);
-/* Lit un texte de QR : renvoie {t:'s'|'r', o:objet} ou null */
-function lire(txt){const m=/(?:^|[#?&])([sr])=([A-Za-z0-9_-]{8,})/.exec(String(txt||'').trim());if(!m)return null;
- try{const o=b64d(m[2]);if(m[1]=='s'&&o.k=='S'&&o.n>0&&o.w>0)return{t:'s',o};if(m[1]=='r'&&o.k=='R'&&Array.isArray(o.d))return{t:'r',o}}catch{}return null}
+const lien=(t,o)=>(t=='r'?URLS.prof:URLS.eleve)+'#'+t+'='+b64e(o);
+/* Lit un texte de QR : renvoie {t:'s'|'r'|'b', o:objet} ou null (b = bloc ou enchaînement de step) */
+function lire(txt){const m=/(?:^|[#?&])([srb])=([A-Za-z0-9_-]{8,})/.exec(String(txt||'').trim());if(!m)return null;
+ try{const o=b64d(m[2]);if(m[1]=='s'&&o.k=='S'&&o.n>0&&o.w>0)return{t:'s',o};if(m[1]=='r'&&o.k=='R'&&Array.isArray(o.d))return{t:'r',o};if(m[1]=='b'&&o.k=='B'&&typeof o.c=='string')return{t:'b',o}}catch{}return null}
 /* QR code en SVG (correction M, ou L si le texte est long) — noir sur blanc, marge de 4 modules : lisible par tous les lecteurs */
 function qrSvg(txt){let q=null;for(const ec of['M','L']){try{q=qrcode(0,ec);q.addData(txt,'Byte');q.make();if(q.getModuleCount()<=97||ec=='L')break}catch{q=null}}
  if(!q)throw new Error('Texte trop long pour un QR code');const n=q.getModuleCount(),m=4,W=n+2*m;let p='';
@@ -23,11 +24,12 @@ const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(
 const fmtL=s=>{s=Math.round(s||0);const m=Math.floor(s/60),r=s%60;return m?(m+' min'+(r?' '+String(r).padStart(2,'0')+' s':'')):r+' s'};
 function seq(S){const P=[{p:'prep',d:10,l:'Prépare-toi'}];if(S.e>0)P.push({p:'ech',d:S.e,l:'Échauffement'});
  for(let i=1;i<=S.n;i++)for(let j=1;j<=(S.rp||1);j++){P.push({p:'w',d:S.w,l:'Travail',i,j});const der=j==(S.rp||1);
-  if(!der&&S.r>0)P.push({p:'r',d:S.r,l:'Récupération',i,j});else if(der&&i<S.n&&(S.R||S.r)>0)P.push({p:'R',d:S.R||S.r,l:'Récupération entre séries',i,j,fc:1})}
+  P.push({p:'pp',d:15,l:'Prépare-toi à prendre ton pouls',i,j},{p:'pc',d:30,l:'Prends ton pouls',i,j},{p:'pr',d:15,l:'Note ta FC · récupération',i,j,fc:1});
+  if(!der&&S.r>0)P.push({p:'r',d:S.r,l:'Récupération',i,j,fc:1});else if(der&&i<S.n&&(S.R||S.r)>0)P.push({p:'R',d:S.R||S.r,l:'Récupération entre séries',i,j,fc:1})}
  if(S.rc>0)P.push({p:'rc',d:S.rc,l:'Retour au calme'});return P}
 const duree=S=>seq(S).slice(1).reduce((t,x)=>t+x.d,0);
 function resume(S){const rp=S.rp||1;return`${S.n} série${S.n>1?'s':''}`+(rp>1?` × ${rp} répétitions (${fmtL(S.w)} travail / ${fmtL(S.r)} récup)`:` de ${fmtL(S.w)}`)
- +(S.n>1&&(S.R||S.r)?` · récup entre séries ${fmtL(S.R||S.r)}`:'')+(S.e?` · échauffement ${fmtL(S.e)}`:'')+(S.rc?` · retour au calme ${fmtL(S.rc)}`:'')}
+ +' · 1 min de pouls après chaque travail'+(S.n>1&&(S.R||S.r)?` · récup entre séries ${fmtL(S.R||S.r)}`:'')+(S.e?` · échauffement ${fmtL(S.e)}`:'')+(S.rc?` · retour au calme ${fmtL(S.rc)}`:'')}
 function frise(S){const P=seq(S).slice(1),T=P.reduce((t,x)=>t+x.d,0)||1;return`<div class="tl" aria-hidden="true">${P.map(x=>`<i class="p-${x.p}" style="flex:${x.d/T}" title="${x.l} ${fmtL(x.d)}"></i>`).join('')}</div>`}
 /* Fenêtre superposée générique */
 function modal(html,cls='',onClose){const o=document.createElement('div');o.className='ov '+cls;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');

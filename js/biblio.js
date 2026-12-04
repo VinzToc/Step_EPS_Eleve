@@ -31,12 +31,18 @@ const envoyer=m=>partage(nomF(m),json(m),'application/json');
 /* Fenêtre « Partager » : télécharger, envoyer, proposer à la bibliothèque (si permis) */
 function menu(m,{biblio=false}={}){const o=document.createElement('div');o.className='ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML=`<div class="ovb bib"><h2>Partager « ${esc(m.nom)} »</h2><p><small>${esc(resume({seances:m.seances,blocs:m.blocs,enchs:m.enchainements}))} · fichier .json sans aucune donnée d'élève</small></p>
- <div class="bm"><button type="button" data-a="dl">⬇ Télécharger le fichier</button><button type="button" class="alt" data-a="en">📤 Envoyer (mail, ENT, messagerie…)</button>
+ <div class="bm">${qrOk(m)?`<button type="button" data-a="qr">▦ Afficher un QR code (à scanner par StepCarnet ou StepEPS Prof)</button>`:''}<button type="button" ${qrOk(m)?'class="alt" ':''}data-a="dl">⬇ Télécharger le fichier</button><button type="button" class="alt" data-a="en">📤 Envoyer (mail, ENT, messagerie…)</button>
  ${biblio?`<button type="button" class="alt" data-a="bi">📚 Proposer à la bibliothèque VinZ'Neuron</button>`:''}</div>
  <div class="bt" style="margin-top:12px"><a class="btn alt" href="${SITE}" target="_blank" rel="noopener">Voir la bibliothèque ↗</a><button type="button" class="alt" data-a="x">Fermer</button></div></div>`;
  document.body.append(o);const fin=()=>o.remove();o.onclick=e=>{if(e.target==o)fin()};
  o.querySelector('[data-a=dl]').onclick=()=>{telecharger(m);fin()};o.querySelector('[data-a=en]').onclick=()=>{envoyer(m);fin()};o.querySelector('[data-a=x]').onclick=fin;
- const b=o.querySelector('[data-a=bi]');if(b)b.onclick=()=>{fin();proposer(m)}}
+ const b=o.querySelector('[data-a=bi]');if(b)b.onclick=()=>{fin();proposer(m)};const q=o.querySelector('[data-a=qr]');if(q)q.onclick=()=>{fin();qr(m)}}
+/* QR code d'un bloc ou d'un enchaînement : lien StepCarnet #b=… (1 caractère par pas) */
+const qrOk=m=>typeof SEQ!='undefined'&&typeof PASC!='undefined'&&!m.seances.length&&m.blocs.length+m.enchainements.length==1;
+function qr(m){const e=m.enchainements[0],L=e?e.blocs.map(x=>x.pas):[m.blocs[0].pas],nom=e?e.nom:m.blocs[0].nom,X=PXB(),t=L.flat().reduce((a,id)=>a+(X[id]?.t||0),0);
+ SEQ.montrerQR({titre:`${e?'Enchaînement':'Bloc'} « ${nom} »`,sous:`${e?L.length+' bloc'+(L.length>1?'s':'')+' · ':''}${t} temps · ${L.flat().length} pas`,
+  texte:SEQ.lien('b',{k:'B',n:String(nom).slice(0,40),c:PASC.enc(L),...(e?{e:1}:{})}),
+  aide:`Scanne ce code avec l'appareil photo du téléphone (il s'ouvre dans StepCarnet), ou dans l'appli : onglet Enchaînement → « 📷 Scanner un bloc ». ${e?"L'enchaînement s'ajoute":'Le bloc s\'ajoute'} aux sauvegardes de l'appli.`})}
 /* Proposition à la bibliothèque : fiche remplie dans l'appli, puis envoi du fichier par e-mail */
 function proposer(m){const o=document.createElement('div');o.className='ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');const P=ld('step:auteur',{});
  o.innerHTML=`<form class="ovb bib" id="bf"><h2>📚 Proposer à la bibliothèque</h2><p><small>Ton modèle sera vérifié puis publié sur le site VinZ'Neuron, avec ton nom, pour que les collègues puissent l'utiliser. Le fichier ne contient que les réglages : aucune donnée d'élève ni de classe.</small></p>

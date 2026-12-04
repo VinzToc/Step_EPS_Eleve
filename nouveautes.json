@@ -1,5 +1,16 @@
 [
  {
+  "v": "1.5.0",
+  "date": "2026-12-04",
+  "titre": "Minute de pouls, blocs par QR code et identité MesAppsEPS Élève",
+  "items": [
+   "Après chaque période de travail, le chrono enchaîne une minute de pouls : 15 s pour te préparer, 30 s pour compter tes pulsations, 15 s pour les noter (ta FC = pulsations × 2, calculée pour toi).",
+   "Partage tes blocs et enchaînements par QR code (Partager… → « Afficher un QR code ») ; « 📷 Scanner un bloc » les ajoute à tes sauvegardes. Le lecteur de séance les reconnaît aussi.",
+   "StepCarnet utilise ton identité MesAppsEPS Élève. Si personne n'est identifié sur l'appareil, l'appli te demande ton nom, valable ensuite pour toutes tes applis EPS.",
+   "Ton nom est affiché en haut de l'appli avec un bouton « Ce n'est pas moi » : sur une tablette partagée, chaque élève retrouve son propre carnet et ses enchaînements."
+  ]
+ },
+ {
   "v": "1.4.0",
   "date": "2026-12-03",
   "items": [
