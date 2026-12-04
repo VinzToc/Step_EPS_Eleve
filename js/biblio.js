@@ -5,6 +5,9 @@
    Import direct depuis la bibliothèque : …/Step_EPS_Prof/#modele=<adresse du fichier sur vinztoc.github.io>. */
 const BIB=(()=>{
 const SITE='https://vinztoc.github.io/vinzneuron/bibliotheque.html?app=stepeps',MAIL='vinzneuron@gmail.com',SUR=/^https:\/\/vinztoc\.github\.io\//;
+/* Envoi direct : adresse du relais de la bibliothèque (vide tant qu'il n'est pas installé → envoi par e-mail) */
+const RELAIS='https://vinztoc.github.io/vinzneuron/bibliotheque/relais.json';
+const relais=async()=>{try{const r=await fetch(RELAIS,{cache:'no-cache'});return r.ok?(await r.json()).url||null:null}catch{return null}};
 const NIVEAUX=['Cycle 3','Cycle 4','Lycée GT','Lycée Pro','Tous niveaux','AS-UNSS'];
 const PXB=()=>typeof PAS=='undefined'?{}:Object.fromEntries(PAS.map(p=>[p.id,p]));
 const slug=s=>String(s||'modele').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,60)||'modele';
@@ -51,12 +54,15 @@ function proposer(m){const o=document.createElement('div');o.className='ov';o.se
  <label>Présentation (1 à 2 phrases)<textarea id="bd" rows="2" maxlength="300" required placeholder="ex : 3 blocs de 32 temps du pas de base aux variantes en tournant, pour une séance de 50 min.">${esc(m.desc||'')}</textarea></label>
  <label class="ck"><input type="checkbox" required> J'accepte qu'il soit librement réutilisé et modifié par d'autres enseignants.</label>
  <div class="bt" style="margin-top:12px"><button>Envoyer ma proposition</button><button type="button" class="alt" id="bx">Annuler</button></div>
- <p><small>Sur téléphone, choisis ton application de messagerie : le fichier est joint automatiquement. Sinon, il est téléchargé et un e-mail prérempli s'ouvre : joins-y le fichier.</small></p></form>`;
+ <p><small>Ta proposition est envoyée directement à la bibliothèque. Si l'envoi est impossible, l'appli passe par ta messagerie : sur téléphone le fichier est joint automatiquement, sinon il est téléchargé et un e-mail prérempli s'ouvre.</small></p></form>`;
  document.body.append(o);const fin=()=>o.remove();o.querySelector('#bx').onclick=fin;
  o.querySelector('#bf').onsubmit=async e=>{e.preventDefault();const v=id=>o.querySelector('#'+id).value.trim(),bi={titre:v('bt'),activite:'Step',niveau:v('bn'),auteur:v('ba'),desc:v('bd')};
   localStorage['step:auteur']=JSON.stringify({auteur:bi.auteur,niveau:bi.niveau});const mm={...m,nom:bi.titre,desc:bi.desc,biblio:bi},f=nomF(mm),txt=json(mm);
   const corps=`Bonjour,\n\nJe propose le modèle joint pour la bibliothèque VinZ'Neuron.\n\nAppli : StepEPS (StepEPS Prof / StepCarnet)\nTitre : ${bi.titre}\nActivité : Step\nNiveau : ${bi.niveau}\nContenu : ${resume({seances:mm.seances,blocs:mm.blocs,enchs:mm.enchainements})}\nPrésentation : ${bi.desc}\nNom à afficher : ${bi.auteur}\nFichier : ${f}\n\nFichier exporté par l'appli : aucune donnée d'élève ni de classe.\n☑ J'accepte qu'il soit librement réutilisé et modifié.\n\nMerci !`;
   const sujet=`Bibliothèque VinZ'Neuron – proposition de modèle StepEPS : ${bi.titre}`,fi=new File([txt],f,{type:'application/json'});fin();
+  /* 1) envoi direct au relais (ticket en attente de validation), 2) sinon partage / e-mail */
+  const url=await relais();if(url){toast('Envoi de ta proposition…');try{const r=await(await fetch(url,{method:'POST',body:JSON.stringify({app:'stepeps',licence:true,origine:document.title,fiche:bi,fichier:{nom:f,contenu:txt}})})).json();
+   if(!r.ok)throw Error(r.erreur||'refus');toast(`✅ Proposition envoyée${r.numero?' (n° '+r.numero+')':''} : elle sera publiée après vérification`);return}catch(er){toast('Envoi direct impossible ('+er.message+') : passage par e-mail')}}
   if(navigator.canShare?.({files:[fi]})){try{await navigator.share({files:[fi],title:sujet,text:`À envoyer à ${MAIL}\n\n`+corps});toast('Proposition prête ✔ Envoie-la à '+MAIL);return}catch(er){if(er.name=='AbortError')return}}
   dl(f,txt,'application/json');setTimeout(()=>{location.href=`mailto:${MAIL}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps+'\n\n(Pense à joindre le fichier '+f+', qui vient d\'être téléchargé.)')}`},400);
   toast('Fichier téléchargé : joins-le à l\'e-mail qui s\'ouvre')}}
