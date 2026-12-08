@@ -45,9 +45,18 @@ ${L.length?`<div class="card"><h2>FC moyenne par séance <small>(tirets = FCE vi
 <div class="card"><h2>Historique</h2>${ses.map((s,i)=>{const c=calc(s);return`<p style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${new Date(s.date).toLocaleDateString('fr-FR')}</b> · ${OBJ[s.obj]||''} · ${c.m} bpm <span class="pill ${vc(c.v)}">${c.v}</span>
 ${s.sid?`<br><span class="pill" style="background:var(--v)">Prof : ${esc(s.sti||'séance imposée')}</span> <small>séries ${s.sr}/${s.sn} · FC ${esc(String(s.fcs).replace(/-/g,' · '))}</small>`:''}
 ${s.ench?`<br><span class="pill" style="background:var(--pink)">🎵 ${esc(s.ench.nom)}</span> <small>${s.ench.b.length} bloc${s.ench.b.length>1?'s':''} de 32 temps</small>`:''}<br><small>${esc(s.res)}</small><br><button class="alt" style="padding:6px 10px;margin:6px 6px 0 0" data-q="${i}">QR pour le prof</button><button class="del" data-d="${i}" aria-label="Supprimer">✕</button></p>`}).join('')||'<small>Aucune séance.</small>'}</div>
-<div class="card"><h2>Envoyer mon carnet</h2><div class="bt"><button id="ex" ${ses.length?'':'disabled'}>Fichier Excel (.xlsx)</button><button class="alt" id="exj" ${ses.length?'':'disabled'}>.json</button><button class="alt" id="exc" ${ses.length?'':'disabled'}>.csv</button></div>
-<p><small>Envoie le fichier à ton professeur, ou montre-lui le « QR pour le prof » d'une séance.</small></p><div class="bt" style="margin-top:12px"><button class="alt" id="mp">Modifier mon identité</button> <button class="alt" id="rz">Tout effacer</button></div></div>`}
+<div class="card"><h2>Envoyer mon carnet</h2><div class="bt"><button id="qc" ${ses.length?'':'disabled'}>▦ Montrer mon carnet en QR code</button></div>
+<p><small>${ses.length?`Ton professeur scanne ${nbQR()>1?`les <b>${nbQR()} QR codes</b> l'un après l'autre`:'le QR code'} avec StepEPS Prof : tes ${ses.length} séance${ses.length>1?'s':''} arrivent dans son suivi. Pour une seule séance, utilise « QR pour le prof » dans l'historique.`:'Tes séances apparaîtront ici.'}</small></p>
+<details class="autres"><summary>Autres formats (fichier)</summary><div class="bt"><button class="alt" id="ex" ${ses.length?'':'disabled'}>Excel (.xlsx)</button><button class="alt" id="exj" ${ses.length?'':'disabled'}>.json</button><button class="alt" id="exc" ${ses.length?'':'disabled'}>.csv</button></div><p><small>À envoyer à ton professeur par l'ENT ou la messagerie.</small></p></details><div class="bt" style="margin-top:12px"><button class="alt" id="mp">Modifier mon identité</button> <button class="alt" id="rz">Tout effacer</button></div></div>`}
 /* ── QR code de résultat (lu par l'appli prof ou par n'importe quel appareil photo) ── */
+/* ── QR du carnet : identité écrite une fois par QR, séances regroupées sous ~650 caractères par QR (lisible sur un écran de téléphone) ── */
+const QRMAX=650;
+function liensCarnet(){const C=F.slice(0,3).map(f=>prof?.[f[1]]??''),L=ses.map(s=>F.slice(3).map(f=>s[f[1]]??'')),P=[];let cur=[];
+ const lien=(d,i,n)=>SEQ.lien('r',{k:'R',v:2,c:C,d,p:[i,n]});
+ for(const r of L){if(cur.length&&lien([...cur,r],99,99).length>QRMAX){P.push(cur);cur=[]}cur.push(r)}if(cur.length)P.push(cur);return P.map((d,i)=>lien(d,i+1,P.length))}
+const nbQR=()=>ses.length?liensCarnet().length:0;
+function qrCarnet(){if(!ses.length)return;try{const T=liensCarnet();SEQ.montrerQR({titre:'Mon carnet pour le professeur',sous:`<b>${esc(prof.prenom)} ${esc(prof.nom)}</b> · ${esc(prof.classe)} · ${ses.length} séance${ses.length>1?'s':''}`,texte:T,
+ aide:T.length>1?`Ton professeur scanne les ${T.length} QR codes avec StepEPS Prof, sans fermer sa caméra : passe au suivant quand il te le dit.`:"Ton professeur le scanne avec l'appli StepEPS Prof."})}catch(e){toast(e.message)}}
 function qrProf(s){try{SEQ.montrerQR({titre:'Montre ce QR à ton professeur',sous:`<b>${esc(s.nom)} ${esc(s.prenom)}</b> · ${esc(s.classe)} · ${new Date(s.date).toLocaleDateString('fr-FR')}${s.sti?' · '+esc(s.sti):''}`,
  texte:SEQ.lien('r',{k:'R',v:1,d:F.map(f=>s[f[1]]??'')}),aide:"Ton professeur le scanne avec l'appli Step EPS Prof. Tu peux aussi lui envoyer ton fichier depuis l'onglet Carnet."})}catch(e){toast(e.message)}}
 function charger(txt){const r=SEQ.lire(txt);if(!r)return{ok:false,msg:"Ce QR code n'est pas une séance Step EPS"};if(r.t=='b')return recoitQR(r.o);if(r.t!='s')return{ok:false,msg:"C'est un QR de résultat : il se scanne dans l'appli du professeur"};
@@ -90,7 +99,7 @@ if(q('go'))q('go').onclick=()=>show('i');if(q('oe'))q('oe').onclick=()=>ouvreEnc
 if(q('fs')){const get=()=>({...prof,date:q('date').value,fd:q('fd').value,obj:q('obj').value,sexe:q('sexe').value,age:q('age').value,fcRepos:q('fcRepos').value,int:q('int').value,
 fce1:q('fce1').value,fce2:q('fce2').value,fce3:q('fce3').value,fce4:q('fce4').value,fce5:q('fce5').value,res:q('res2').value.trim(),ff:q('ff').value});
 const u=()=>{fo();q('vint').textContent=q('int').value;aff(get())};q('fs').oninput=u;u();
-q('fs').onsubmit=e=>{e.preventDefault();if(!get().fce1&&!get().fce2&&!get().fce3){toast('Saisis au moins une FCE');return}ses.unshift(get());sv();toast('Séance enregistrée ✔');show('c')}}
+q('fs').onsubmit=e=>{e.preventDefault();if(!get().fce1&&!get().fce2&&!get().fce3){toast('Saisis au moins une FCE');return}const s=get();ses.unshift(s);sv();toast('Séance enregistrée ✔');show('c');qrProf(s)}}
 if(q('fi')){const get=()=>({sexe:q('sexe').value,age:q('age').value,fcRepos:q('fcRepos').value,int:imp.i});const u=()=>{fo();aff({...get(),fce1:''})};q('fi').oninput=u;u();
 q('fi').onsubmit=e=>{e.preventDefault();const pre={...get(),fd:q('fd').value,date:today()},Sx=imp;chrono(Sx,r=>{fin={S:Sx,pre,...r};show('f')})}}
 if(q('ff2')){const get=()=>{const S=fin.S,f=[...document.querySelectorAll('.fcs')].map(i=>i.value.trim()).slice(0,fin.sr),ff=f.filter(Boolean);
@@ -99,7 +108,7 @@ if(q('ff2')){const get=()=>{const S=fin.S,f=[...document.querySelectorAll('.fcs'
  q('ff2').oninput=()=>{fo();aff(get())};aff(get());
  q('ff2').onsubmit=e=>{e.preventDefault();const s=get(),i=ses.findIndex(x=>x.sid==s.sid&&x.date==s.date);if(i>=0)ses.splice(i,1);ses.unshift(s);imp=null;fin=null;sv();toast('Séance enregistrée ✔');show('c');qrProf(s)}}
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer cette séance ?')){ses.splice(+b.dataset.d,1);sv();show('c')}});
-document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>qrProf(ses[+b.dataset.q]));
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>qrProf(ses[+b.dataset.q]));if(q('qc'))q('qc').onclick=qrCarnet;
 const nom=x=>`Step_${prof.nom}_${prof.prenom}_${prof.classe}.${x}`.replace(/\s+/g,'-');
 if(q('ex'))q('ex').onclick=()=>partage(nom('xlsx'),XL.write([HEAD,...ses.map(rowOf)],'Step'),XL.MIME);
 if(q('exj'))q('exj').onclick=()=>partage(nom('json'),JSON.stringify({app:'StepCarnet',version:1,eleve:prof,seances:ses},null,1),'application/json');

@@ -35,10 +35,15 @@ function frise(S){const P=seq(S).slice(1),T=P.reduce((t,x)=>t+x.d,0)||1;return`<
 function modal(html,cls='',onClose){const o=document.createElement('div');o.className='ov '+cls;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.innerHTML=`<div class="ovb">${html}</div>`;document.body.append(o);const close=()=>{if(!o.isConnected)return;o.remove();document.removeEventListener('keydown',k);onClose?.()},k=e=>{if(e.key=='Escape')close()};
  document.addEventListener('keydown',k);o.addEventListener('click',e=>{if(e.target==o||e.target.closest('[data-x]'))close()});o.close=close;return o}
-function montrerQR({titre,sous='',texte,aide=''}){const o=modal(`<h2>${esc(titre)}</h2>${sous?`<p>${sous}</p>`:''}<div class="qrbox">${qrSvg(texte)}</div>${aide?`<p><small>${aide}</small></p>`:''}
+/* texte = un lien, ou une liste de liens (série de QR codes : « QR 1 / 3 » avec Précédent / Suivant) */
+function montrerQR({titre,sous='',texte,aide=''}){const T=[].concat(texte),n=T.length;let k=0;
+ const o=modal(`<h2>${esc(titre)}</h2>${sous?`<p>${sous}</p>`:''}${n>1?`<p class="qrn"><b data-qi>QR 1 / ${n}</b> — montre-les dans l'ordre</p>`:''}<div class="qrbox">${qrSvg(T[0])}</div>
+ ${n>1?`<div class="bt qrnav"><button class="alt" data-qp disabled>◀ Précédent</button><button data-qs>Suivant ▶</button></div>`:''}${aide?`<p><small>${aide}</small></p>`:''}
  <div class="bt"><button data-fs>⛶ Plein écran</button><button class="alt" data-cp>Copier le lien</button><button class="alt" data-x>Fermer</button></div>`,'ovqr');
+ const va=d=>{k=Math.max(0,Math.min(n-1,k+d));o.querySelector('.qrbox').innerHTML=qrSvg(T[k]);o.querySelector('[data-qi]').textContent=`QR ${k+1} / ${n}`;o.querySelector('[data-qp]').disabled=k==0;const sb=o.querySelector('[data-qs]');sb.disabled=k==n-1;sb.textContent=k==n-1?'Terminé ✔':'Suivant ▶'};
+ if(n>1){o.querySelector('[data-qp]').onclick=()=>va(-1);o.querySelector('[data-qs]').onclick=()=>va(1)}
  o.querySelector('[data-fs]').onclick=()=>{const b=o.querySelector('.ovb');b.classList.toggle('big');if(b.classList.contains('big'))o.requestFullscreen?.().catch(()=>{});else document.fullscreenElement&&document.exitFullscreen()};
- o.querySelector('[data-cp]').onclick=async()=>{try{await navigator.clipboard.writeText(texte);toast('Lien copié')}catch{prompt('Lien :',texte)}};return o}
+ o.querySelector('[data-cp]').onclick=async()=>{try{await navigator.clipboard.writeText(T[k]);toast('Lien copié')}catch{prompt('Lien :',T[k])}};return o}
 /* Lecteur de QR code. onCode(texte) → {ok, msg} ; continu = la caméra reste ouverte (enseignant qui scanne toute la classe) */
 let jsqrP=null;const jsqr=()=>jsqrP??=new Promise((ok,ko)=>{if(window.jsQR)return ok(window.jsQR);const s=document.createElement('script');s.src='js/vendor/jsQR.min.js';s.onload=()=>ok(window.jsQR);s.onerror=()=>{jsqrP=null;ko(new Error('Lecteur QR indisponible hors ligne'))};document.head.append(s)});
 async function detecteur(){if('BarcodeDetector'in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('qr_code')){const d=new BarcodeDetector({formats:['qr_code']});return async src=>(await d.detect(src))[0]?.rawValue||null}}catch{}}
