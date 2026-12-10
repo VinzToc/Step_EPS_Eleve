@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.6.1",
+  "date": "2026-12-10",
+  "items": [
+   "Pendant la séance de ton professeur, l'enchaînement s'affiche sous le chrono : chaque bloc avec son total de temps, puis ses pas dans l'ordre avec leur durée (ex. « 3 V-step 4 t »). Il se masque pendant la minute de pouls, et le bouton « Masquer » le replie.",
+   "Avant de lancer le chrono, choisis l'enchaînement à afficher : celui du professeur est proposé par défaut, sinon ton enchaînement en cours ou un de tes enchaînements sauvegardés."
+  ]
+ },
+ {
   "v": "1.6.0",
   "date": "2026-12-08",
   "titre": "Tes résultats par QR code",

@@ -27,9 +27,14 @@ function vSeance(){const l=ses[0]||{};return vImpCarte()+`<form class="card" id=
 <label>Ressentis après la séance<textarea id="res2" rows="3" required maxlength="300"></textarea></label>
 ${formeR('ff')}<button>Enregistrer la séance</button></form>`}
 /* ── Séance imposée : avant le chrono ── */
+/* Enchaînement affiché pendant le chrono : celui du professeur par défaut, sinon un des miens (en cours ou sauvegardés) */
+const enCours=()=>E.cur.b.filter(L=>L.length);
+function choixEnch(){const op=[...(imp.ench?.b?.length?[['prof',`${imp.ench.nom} (du professeur)`]]:[]),...(enCours().length?[['cur',`${E.cur.nom||'Mon enchaînement'} (en cours)`]]:[]),...E.enchs.map((x,i)=>[String(i),x.nom])];
+ if(!op.length)return'';return`<label style="margin-top:14px">🎵 Enchaînement à afficher pendant la séance<select id="fen"><option value="">Aucun</option>${op.map(([v,t],i)=>`<option value="${v}" ${i==0&&(v=='prof'||v=='cur')?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`}
+function enchChoisi(v){if(v=='prof')return imp.ench;if(v=='cur')return{nom:E.cur.nom||'Mon enchaînement',b:enCours()};const x=v!==''&&v!=null?E.enchs[+v]:null;return x?{id:x.id,nom:x.nom,b:x.b}:null}
 function vImposee(){const l=ses[0]||{};return`<form class="card imp" id="fi"><p class="k">Séance de ton professeur</p><h2>${esc(imp.t||'Séance imposée')}</h2>
 <p><b>${OBJ[imp.o]||''}</b> · intensité visée <b>${imp.i} %</b></p><p>${SEQ.resume(imp)}</p>${SEQ.frise(imp)}${imp.c?`<p class="res">${esc(imp.c)}</p>`:''}
-${formeR('fd')}<h2 style="margin-top:18px">Mes paramètres</h2>${params(l)}<div class="res" id="res" aria-live="polite"></div>
+${formeR('fd')}<h2 style="margin-top:18px">Mes paramètres</h2>${params(l)}${choixEnch()}<div class="res" id="res" aria-live="polite"></div>
 <div class="bt"><button>▶ Lancer le chronomètre</button><button type="button" class="alt" id="bk">Retour</button></div>
 <p><small>Garde ton téléphone près de toi : il bipe et vibre à chaque changement. Pendant les récupérations entre séries, note ta fréquence cardiaque.</small></p></form>`}
 /* ── Après le chrono : FC, ressentis, forme ── */
@@ -64,6 +69,10 @@ function charger(txt){const r=SEQ.lire(txt);if(!r)return{ok:false,msg:"Ce QR cod
  imp=prepImp(r.o);sv();setTimeout(()=>show('s'),50);return{ok:true,msg:'Séance chargée : '+(imp.t||'séance imposée')}}
 /* ── Chronomètre séquencé ── */
 let ac=null;const bip=(f=880,d=.12,on=true)=>{if(!on)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.3,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)}catch{}};
+/* Panneau « enchaînement » du chrono : pour chaque bloc, ses pas dans l'ordre avec leur durée en temps (couleur = niveau du pas) */
+function panEnch(en){if(!en?.b?.length)return'';const ferme=localStorage['step:chrEn']=='0';
+ return`<div class="chr-en ${ferme?'ferme':''}" id="cE"><div class="chr-eh"><span>🎵 ${esc(en.nom||'Enchaînement')}</span><button type="button" id="cEt">${ferme?'Afficher':'Masquer'}</button></div>
+ <div class="chr-eb">${en.b.map((L,i)=>`<div class="chr-bl"><b>Bloc ${i+1} <small>· ${L.reduce((t,id)=>t+(PX[id]?.t||0),0)} temps</small></b><div class="chr-row">${L.map((id,j)=>{const p=PX[id];return p?`<span class="n${p.niv}"><i>${j+1}</i>${esc(p.nom)} <b>${p.t} t</b></span>`:''}).join('')}</div></div>`).join('')}</div></div>`}
 function chrono(Sx,done){const Q=SEQ.seq(Sx),tot=Q.reduce((t,x)=>t+x.d,0),fcs=[];let k=0,end=0,left=0,pause=false,son=true,lb=-1,wl=null,iv;
  /* Minute de pouls après chaque travail (seance.js) : l'élève compte ses pulsations 30 s, les note, la FC = pulsations × 2 (dernière valeur de la série retenue) */
  const cps=[];
@@ -71,10 +80,10 @@ function chrono(Sx,done){const Q=SEQ.seq(Sx),tot=Q.reduce((t,x)=>t+x.d,0),fcs=[]
  const lock=async()=>{try{wl=await navigator.wakeLock?.request('screen')}catch{}},vis=()=>{if(document.visibilityState=='visible'){lock();tick()}};lock();document.addEventListener('visibilitychange',vis);
  const o=document.createElement('div');o.className='chr';o.setAttribute('role','timer');o.innerHTML=`<div class="chr-top"><span>${esc(Sx.t||'Séance')}</span><button id="cM" aria-label="Couper le son">🔊</button></div>
  <div class="chr-l" id="cL"></div><div class="chr-t" id="cT">0:00</div><div class="chr-n" id="cN"></div><div class="chr-nx" id="cX"></div>
- <div class="chr-fc" id="cF" hidden><label>Pulsations comptées en 30 s <small>(série <b id="cFi"></b>)</small><input id="cFv" type="number" inputmode="numeric" min="15" max="120"></label><b class="bpm" id="cFb"></b></div>
- <div class="chr-bar"><i id="cB"></i></div><div class="chr-btn"><button id="cP">⏸ Pause</button><button class="alt" id="cS">Passer ⏭</button><button class="alt" id="cQ">Arrêter</button></div>`;document.body.append(o);
+ ${panEnch(Sx.ench)}<div class="chr-fc" id="cF" hidden><label>Pulsations comptées en 30 s <small>(série <b id="cFi"></b>)</small><input id="cFv" type="number" inputmode="numeric" min="15" max="120"></label><b class="bpm" id="cFb"></b></div>
+ <div class="chr-bar"><i id="cB"></i></div><div class="chr-btn"><button id="cP">⏸ Pause</button><button class="alt" id="cS">Passer ⏭</button><button class="alt" id="cQ">Arrêter</button></div>`;document.body.append(o);const cEt=o.querySelector('#cEt');if(cEt)cEt.onclick=()=>{const f=g('cE').classList.toggle('ferme');cEt.textContent=f?'Afficher':'Masquer';localStorage['step:chrEn']=f?'0':'1'};
  const g=id=>o.querySelector('#'+id),fcIn=g('cFv'),bpm=()=>{const v=+fcIn.value;g('cFb').textContent=v?`= ${v*2} bpm`:''};fcIn.oninput=()=>{const x=Q[k];if(x?.fc){cps[x.i-1]=fcIn.value;fcs[x.i-1]=fcIn.value?String(fcIn.value*2):''}bpm()};
- const entre=()=>{const x=Q[k];lb=-1;bip(x.p=='w'?1320:660,.45,son);navigator.vibrate?.(x.p=='w'?[200,80,200]:400);o.className='chr p-'+x.p+(pause?' pause':'');g('cL').textContent=x.l;
+ const entre=()=>{const x=Q[k];lb=-1;const cE=g('cE');if(cE)cE.hidden=['pp','pc','pr'].includes(x.p);bip(x.p=='w'?1320:660,.45,son);navigator.vibrate?.(x.p=='w'?[200,80,200]:400);o.className='chr p-'+x.p+(pause?' pause':'');g('cL').textContent=x.l;
   g('cN').textContent=x.i?`Série ${x.i} / ${Sx.n}`+((Sx.rp||1)>1?` · Répétition ${x.j} / ${Sx.rp}`:''):'';const n=Q[k+1];g('cX').textContent=n?`Ensuite : ${n.l} ${SEQ.fmtL(n.d)}`:'Dernière phase';
   g('cF').hidden=!x.fc;if(x.fc){const neuf=Q[k-1]?.p=='pc';g('cFi').textContent=x.i;fcIn.value=neuf?'':cps[x.i-1]||'';bpm();if(neuf)setTimeout(()=>fcIn.focus(),50)}};
  const sr=()=>{let n=0;Q.forEach((x,i)=>{if(x.p=='w'&&x.j==(Sx.rp||1)&&(i<k||k>=Q.length))n=Math.max(n,x.i)});return n};
@@ -101,7 +110,7 @@ fce1:q('fce1').value,fce2:q('fce2').value,fce3:q('fce3').value,fce4:q('fce4').va
 const u=()=>{fo();q('vint').textContent=q('int').value;aff(get())};q('fs').oninput=u;u();
 q('fs').onsubmit=e=>{e.preventDefault();if(!get().fce1&&!get().fce2&&!get().fce3){toast('Saisis au moins une FCE');return}const s=get();ses.unshift(s);sv();toast('Séance enregistrée ✔');show('c');qrProf(s)}}
 if(q('fi')){const get=()=>({sexe:q('sexe').value,age:q('age').value,fcRepos:q('fcRepos').value,int:imp.i});const u=()=>{fo();aff({...get(),fce1:''})};q('fi').oninput=u;u();
-q('fi').onsubmit=e=>{e.preventDefault();const pre={...get(),fd:q('fd').value,date:today()},Sx=imp;chrono(Sx,r=>{fin={S:Sx,pre,...r};show('f')})}}
+q('fi').onsubmit=e=>{e.preventDefault();const pre={...get(),fd:q('fd').value,date:today()},en=enchChoisi(q('fen')?.value),Sx={...imp};if(en?.b?.length)Sx.ench=en;else delete Sx.ench;chrono(Sx,r=>{fin={S:Sx,pre,...r};show('f')})}}
 if(q('ff2')){const get=()=>{const S=fin.S,f=[...document.querySelectorAll('.fcs')].map(i=>i.value.trim()).slice(0,fin.sr),ff=f.filter(Boolean);
  return{...prof,date:fin.pre.date,fd:fin.pre.fd,obj:String(S.o),sexe:fin.pre.sexe,age:fin.pre.age,fcRepos:fin.pre.fcRepos,int:String(S.i),
  fce1:ff[0]||'',fce2:ff[1]||'',fce3:ff[2]||'',fce4:ff[3]||'',fce5:ff[4]||'',res:q('res2').value.trim(),ff:q('ff').value,sid:S.id,sti:S.t||'',...(S.ench?{ench:S.ench}:{}),sn:String(S.n),sr:String(fin.sr),fcs:f.map(x=>x||'?').join('-').replace(/(-\?)+$/,'')}};
