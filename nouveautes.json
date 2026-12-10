@@ -1,9 +1,16 @@
 [
  {
-  "v": "1.6.2",
+  "v": "1.6.3",
   "date": "2026-12-09",
   "items": [
    "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Élève (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que tes données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+  ]
+ },
+ {
+  "v": "1.6.2",
+  "date": "2026-12-10",
+  "items": [
+   "Pas à pas au rythme de la musique : avant de lancer le chrono, choisis le BPM (130 par défaut). Pendant le travail, le pas en cours s'affiche en grand avec son schéma (pied droit en vert, pied gauche en rouge), ses temps (●●○○) et le pas suivant ; l'enchaînement repart du bloc 1 à chaque série."
   ]
  },
  {

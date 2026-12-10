@@ -30,7 +30,9 @@ ${formeR('ff')}<button>Enregistrer la séance</button></form>`}
 /* Enchaînement affiché pendant le chrono : celui du professeur par défaut, sinon un des miens (en cours ou sauvegardés) */
 const enCours=()=>E.cur.b.filter(L=>L.length);
 function choixEnch(){const op=[...(imp.ench?.b?.length?[['prof',`${imp.ench.nom} (du professeur)`]]:[]),...(enCours().length?[['cur',`${E.cur.nom||'Mon enchaînement'} (en cours)`]]:[]),...E.enchs.map((x,i)=>[String(i),x.nom])];
- if(!op.length)return'';return`<label style="margin-top:14px">🎵 Enchaînement à afficher pendant la séance<select id="fen"><option value="">Aucun</option>${op.map(([v,t],i)=>`<option value="${v}" ${i==0&&(v=='prof'||v=='cur')?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`}
+ if(!op.length)return'';const bpm=localStorage['step:bpm']??'130';
+ return`<label style="margin-top:14px">🎵 Enchaînement à afficher pendant la séance<select id="fen"><option value="">Aucun</option>${op.map(([v,t],i)=>`<option value="${v}" ${i==0&&(v=='prof'||v=='cur')?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+ <label>⏱ Pas à pas au rythme de la musique<select id="fbpm"><option value="">Non : afficher tout l'enchaînement</option>${[110,115,120,125,128,130,132,135,140,145,150].map(v=>`<option value="${v}" ${String(v)==bpm?'selected':''}>${v} BPM${v==130?' (rythme courant en step)':''}</option>`).join('')}</select></label>`}
 function enchChoisi(v){if(v=='prof')return imp.ench;if(v=='cur')return{nom:E.cur.nom||'Mon enchaînement',b:enCours()};const x=v!==''&&v!=null?E.enchs[+v]:null;return x?{id:x.id,nom:x.nom,b:x.b}:null}
 function vImposee(){const l=ses[0]||{};return`<form class="card imp" id="fi"><p class="k">Séance de ton professeur</p><h2>${esc(imp.t||'Séance imposée')}</h2>
 <p><b>${OBJ[imp.o]||''}</b> · intensité visée <b>${imp.i} %</b></p><p>${SEQ.resume(imp)}</p>${SEQ.frise(imp)}${imp.c?`<p class="res">${esc(imp.c)}</p>`:''}
@@ -70,9 +72,9 @@ function charger(txt){const r=SEQ.lire(txt);if(!r)return{ok:false,msg:"Ce QR cod
 /* ── Chronomètre séquencé ── */
 let ac=null;const bip=(f=880,d=.12,on=true)=>{if(!on)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.3,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)}catch{}};
 /* Panneau « enchaînement » du chrono : pour chaque bloc, ses pas dans l'ordre avec leur durée en temps (couleur = niveau du pas) */
-function panEnch(en){if(!en?.b?.length)return'';const ferme=localStorage['step:chrEn']=='0';
+function panEnch(en,bpm){if(!en?.b?.length)return'';const ferme=localStorage['step:chrEn']=='0';
  return`<div class="chr-en ${ferme?'ferme':''}" id="cE"><div class="chr-eh"><span>🎵 ${esc(en.nom||'Enchaînement')}</span><button type="button" id="cEt">${ferme?'Afficher':'Masquer'}</button></div>
- <div class="chr-eb">${en.b.map((L,i)=>`<div class="chr-bl"><b>Bloc ${i+1} <small>· ${L.reduce((t,id)=>t+(PX[id]?.t||0),0)} temps</small></b><div class="chr-row">${L.map((id,j)=>{const p=PX[id];return p?`<span class="n${p.niv}"><i>${j+1}</i>${esc(p.nom)} <b>${p.t} t</b></span>`:''}).join('')}</div></div>`).join('')}</div></div>`}
+ ${bpm?`<div class="chr-pa" id="cPa" hidden><div class="pa-b" id="paB"></div><div class="pa-n" id="paN"></div><img class="pa-i" id="paI" alt=""><div class="pa-l"><i class="pd"></i>pied droit <i class="pg"></i>pied gauche</div><div class="pa-t" id="paT"></div><div class="pa-s" id="paS"></div><small class="pa-r">${bpm} BPM</small></div>`:''}<div class="chr-eb">${en.b.map((L,i)=>`<div class="chr-bl"><b>Bloc ${i+1} <small>· ${L.reduce((t,id)=>t+(PX[id]?.t||0),0)} temps</small></b><div class="chr-row">${L.map((id,j)=>{const p=PX[id];return p?`<span class="n${p.niv}"><i>${j+1}</i>${esc(p.nom)} <b>${p.t} t</b></span>`:''}).join('')}</div></div>`).join('')}</div></div>`}
 function chrono(Sx,done){const Q=SEQ.seq(Sx),tot=Q.reduce((t,x)=>t+x.d,0),fcs=[];let k=0,end=0,left=0,pause=false,son=true,lb=-1,wl=null,iv;
  /* Minute de pouls après chaque travail (seance.js) : l'élève compte ses pulsations 30 s, les note, la FC = pulsations × 2 (dernière valeur de la série retenue) */
  const cps=[];
@@ -80,9 +82,17 @@ function chrono(Sx,done){const Q=SEQ.seq(Sx),tot=Q.reduce((t,x)=>t+x.d,0),fcs=[]
  const lock=async()=>{try{wl=await navigator.wakeLock?.request('screen')}catch{}},vis=()=>{if(document.visibilityState=='visible'){lock();tick()}};lock();document.addEventListener('visibilitychange',vis);
  const o=document.createElement('div');o.className='chr';o.setAttribute('role','timer');o.innerHTML=`<div class="chr-top"><span>${esc(Sx.t||'Séance')}</span><button id="cM" aria-label="Couper le son">🔊</button></div>
  <div class="chr-l" id="cL"></div><div class="chr-t" id="cT">0:00</div><div class="chr-n" id="cN"></div><div class="chr-nx" id="cX"></div>
- ${panEnch(Sx.ench)}<div class="chr-fc" id="cF" hidden><label>Pulsations comptées en 30 s <small>(série <b id="cFi"></b>)</small><input id="cFv" type="number" inputmode="numeric" min="15" max="120"></label><b class="bpm" id="cFb"></b></div>
+ ${panEnch(Sx.ench,Sx.bpm)}<div class="chr-fc" id="cF" hidden><label>Pulsations comptées en 30 s <small>(série <b id="cFi"></b>)</small><input id="cFv" type="number" inputmode="numeric" min="15" max="120"></label><b class="bpm" id="cFb"></b></div>
  <div class="chr-bar"><i id="cB"></i></div><div class="chr-btn"><button id="cP">⏸ Pause</button><button class="alt" id="cS">Passer ⏭</button><button class="alt" id="cQ">Arrêter</button></div>`;document.body.append(o);const cEt=o.querySelector('#cEt');if(cEt)cEt.onclick=()=>{const f=g('cE').classList.toggle('ferme');cEt.textContent=f?'Afficher':'Masquer';localStorage['step:chrEn']=f?'0':'1'};
  const g=id=>o.querySelector('#'+id),fcIn=g('cFv'),bpm=()=>{const v=+fcIn.value;g('cFb').textContent=v?`= ${v*2} bpm`:''};fcIn.oninput=()=>{const x=Q[k];if(x?.fc){cps[x.i-1]=fcIn.value;fcs[x.i-1]=fcIn.value?String(fcIn.value*2):''}bpm()};
+ /* Pas à pas : 1 temps = 60 / BPM s ; l'enchaînement repart du bloc 1 à chaque période de travail et tourne en boucle */
+ if(Sx.bpm&&Sx.ench?.b?.length)[...new Set(Sx.ench.b.flat())].forEach(id=>{if(PX[id])new Image().src=`img/pas/s/${PX[id].fiche}.png`});   // images préchargées : pas de clignotement
+ const PP=Sx.bpm&&Sx.ench?.b?.length?(()=>{let d=0;const L=[];Sx.ench.b.forEach((B,bi)=>B.forEach((id,j)=>{const t=PX[id]?.t||4;L.push({id,bi,j,n:B.length,d,t});d+=t}));return{L,cyc:d}})():null;let pk='';
+ const pasApas=x=>{if(!PP)return;const on=x.p=='w',cE=g('cE');cE?.classList.toggle('pap',on);g('cPa').hidden=!on;if(!on){pk='';return}
+  const T=Math.floor(Math.max(0,x.d-(end-Date.now())/1000)*Sx.bpm/60),pos=T%PP.cyc,i=PP.L.findIndex(e=>pos<e.d+e.t),e=PP.L[i],tps=pos-e.d+1,key=i+':'+tps;if(key==pk)return;pk=key;
+  const p=PX[e.id],nx=PP.L[(i+1)%PP.L.length],pn=PX[nx.id];g('paB').textContent=`Bloc ${e.bi+1} · pas ${e.j+1} / ${e.n}`;
+  const n=g('paN');n.className='pa-n n'+p.niv;n.textContent=p.nom+(p.ch?' ⇄':'');const im=g('paI'),src=`img/pas/s/${p.fiche}.png`;if(!im.src.endsWith(src)){im.src=src;im.alt='Schéma du pas '+p.nom}g('paT').innerHTML=Array.from({length:e.t},(_,k)=>`<i class="${k<tps?'on':''}"></i>`).join('')+`<b>${tps} / ${e.t}</b>`;
+  g('paS').textContent=`Ensuite : ${pn.nom} (${pn.t} t)${nx.bi!=e.bi||i==PP.L.length-1?' · bloc '+(nx.bi+1):''}`};
  const entre=()=>{const x=Q[k];lb=-1;const cE=g('cE');if(cE)cE.hidden=['pp','pc','pr'].includes(x.p);bip(x.p=='w'?1320:660,.45,son);navigator.vibrate?.(x.p=='w'?[200,80,200]:400);o.className='chr p-'+x.p+(pause?' pause':'');g('cL').textContent=x.l;
   g('cN').textContent=x.i?`Série ${x.i} / ${Sx.n}`+((Sx.rp||1)>1?` · Répétition ${x.j} / ${Sx.rp}`:''):'';const n=Q[k+1];g('cX').textContent=n?`Ensuite : ${n.l} ${SEQ.fmtL(n.d)}`:'Dernière phase';
   g('cF').hidden=!x.fc;if(x.fc){const neuf=Q[k-1]?.p=='pc';g('cFi').textContent=x.i;fcIn.value=neuf?'':cps[x.i-1]||'';bpm();if(neuf)setTimeout(()=>fcIn.focus(),50)}};
@@ -91,12 +101,12 @@ function chrono(Sx,done){const Q=SEQ.seq(Sx),tot=Q.reduce((t,x)=>t+x.d,0),fcs=[]
  const termine=()=>{k=Q.length;stop();bip(1320,.8,son);navigator.vibrate?.([300,100,300,100,300]);done({fcs,sr:sr()})};
  function tick(){if(pause||k>=Q.length)return;const now=Date.now();let ch=false;while(now>=end){k++;if(k>=Q.length)return termine();end+=Q[k].d*1000;ch=true}if(ch)entre();
   const rem=Math.ceil((end-now)/1000);if(rem<=3&&rem>0&&rem!=lb){lb=rem;bip(880,.12,son)}g('cT').textContent=SEQ.fmt(rem);
-  const ela=Q.slice(0,k).reduce((t,x)=>t+x.d,0)+Q[k].d-(end-now)/1000;g('cB').style.width=Math.min(100,ela/tot*100)+'%'}
+  const ela=Q.slice(0,k).reduce((t,x)=>t+x.d,0)+Q[k].d-(end-now)/1000;g('cB').style.width=Math.min(100,ela/tot*100)+'%';pasApas(Q[k])}
  g('cM').onclick=()=>{son=!son;g('cM').textContent=son?'🔊':'🔇'};
  g('cP').onclick=()=>{pause=!pause;if(pause){left=end-Date.now();g('cP').textContent='▶ Reprendre'}else{end=Date.now()+left;g('cP').textContent='⏸ Pause'}o.classList.toggle('pause',pause)};
  g('cS').onclick=()=>{if(pause){pause=false;g('cP').textContent='⏸ Pause'}k++;if(k>=Q.length)return termine();end=Date.now()+Q[k].d*1000;entre();tick()};
  g('cQ').onclick=()=>{if(confirm('Arrêter la séance maintenant ? Tu pourras quand même noter ton bilan.')){stop();done({fcs,sr:sr()})}};
- end=Date.now()+Q[0].d*1000;entre();tick();iv=setInterval(tick,200)}
+ end=Date.now()+Q[0].d*1000;entre();tick();iv=setInterval(tick,PP?80:200)}
 /* ── Événements ── */
 function bind(){const q=id=>$('#'+id);
 if(q('fp'))q('fp').onsubmit=async e=>{e.preventDefault();const n=x=>q(x).value.trim(),p={nom:n('nom').toUpperCase(),prenom:n('prenom'),classe:n('classe').toUpperCase()};
@@ -110,7 +120,7 @@ fce1:q('fce1').value,fce2:q('fce2').value,fce3:q('fce3').value,fce4:q('fce4').va
 const u=()=>{fo();q('vint').textContent=q('int').value;aff(get())};q('fs').oninput=u;u();
 q('fs').onsubmit=e=>{e.preventDefault();if(!get().fce1&&!get().fce2&&!get().fce3){toast('Saisis au moins une FCE');return}const s=get();ses.unshift(s);sv();toast('Séance enregistrée ✔');show('c');qrProf(s)}}
 if(q('fi')){const get=()=>({sexe:q('sexe').value,age:q('age').value,fcRepos:q('fcRepos').value,int:imp.i});const u=()=>{fo();aff({...get(),fce1:''})};q('fi').oninput=u;u();
-q('fi').onsubmit=e=>{e.preventDefault();const pre={...get(),fd:q('fd').value,date:today()},en=enchChoisi(q('fen')?.value),Sx={...imp};if(en?.b?.length)Sx.ench=en;else delete Sx.ench;chrono(Sx,r=>{fin={S:Sx,pre,...r};show('f')})}}
+q('fi').onsubmit=e=>{e.preventDefault();const pre={...get(),fd:q('fd').value,date:today()},en=enchChoisi(q('fen')?.value),Sx={...imp};if(en?.b?.length)Sx.ench=en;else delete Sx.ench;const bp=q('fbpm')?.value;if(q('fbpm'))localStorage['step:bpm']=bp;if(en&&bp)Sx.bpm=+bp;chrono(Sx,r=>{fin={S:Sx,pre,...r};show('f')})}}
 if(q('ff2')){const get=()=>{const S=fin.S,f=[...document.querySelectorAll('.fcs')].map(i=>i.value.trim()).slice(0,fin.sr),ff=f.filter(Boolean);
  return{...prof,date:fin.pre.date,fd:fin.pre.fd,obj:String(S.o),sexe:fin.pre.sexe,age:fin.pre.age,fcRepos:fin.pre.fcRepos,int:String(S.i),
  fce1:ff[0]||'',fce2:ff[1]||'',fce3:ff[2]||'',fce4:ff[3]||'',fce5:ff[4]||'',res:q('res2').value.trim(),ff:q('ff').value,sid:S.id,sti:S.t||'',...(S.ench?{ench:S.ench}:{}),sn:String(S.n),sr:String(fin.sr),fcs:f.map(x=>x||'?').join('-').replace(/(-\?)+$/,'')}};
