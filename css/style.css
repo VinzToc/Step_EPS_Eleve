@@ -104,3 +104,10 @@ a.btn.alt{background:#fff;color:var(--v);border:2px solid var(--v);text-decorati
 .chr.p-pc .chr-l::before{content:'❤ ';display:inline-block;animation:bat 1s infinite}@keyframes bat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}}
 .chr-fc .bpm{display:block;margin-top:6px;font-size:1.1rem}
 .qrn{text-align:center;margin:4px 0}.qrnav{justify-content:center;margin:6px 0}details.autres{margin-top:12px}details.autres summary{cursor:pointer;font-weight:700;color:var(--deep);font-size:.92rem}
+/* Chrono : enchaînement affiché pendant la séance */
+.chr-en{background:#fff;color:var(--ink);border-radius:14px;padding:8px 10px;margin:8px auto 0;width:min(560px,100%);text-align:left;max-height:36vh;overflow:auto;box-sizing:border-box}
+.chr-eh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:.92rem}.chr-eh button{margin:0;padding:3px 10px;font-size:.78rem;border-radius:99px}
+.chr-en.ferme .chr-eb{display:none}.chr-bl{margin-top:6px}.chr-bl>b{display:block;font-size:.8rem;color:var(--deep);margin-bottom:3px}.chr-bl>b small{font-weight:600;color:#6b5f8a}
+.chr-row{display:flex;flex-wrap:wrap;gap:4px}.chr-row span{background:var(--c);color:var(--f);border-radius:8px;padding:4px 8px;font-size:.8rem;font-weight:700;line-height:1.2}
+.chr-row span i{font-style:normal;opacity:.8;margin-right:5px}.chr-row span b{margin-left:4px;font-weight:900;white-space:nowrap}
+.chr:has(.chr-en:not([hidden])) .chr-t{font-size:clamp(4rem,22vw,11rem)}
