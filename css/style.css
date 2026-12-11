@@ -111,15 +111,13 @@ a.btn.alt{background:#fff;color:var(--v);border:2px solid var(--v);text-decorati
 .chr-row{display:flex;flex-wrap:wrap;gap:4px}.chr-row span{background:var(--c);color:var(--f);border-radius:8px;padding:4px 8px;font-size:.8rem;font-weight:700;line-height:1.2}
 .chr-row span i{font-style:normal;opacity:.8;margin-right:5px}.chr-row span b{margin-left:4px;font-weight:900;white-space:nowrap}
 .chr:has(.chr-en:not([hidden])) .chr-t{font-size:clamp(4rem,22vw,11rem)}
-/* Chrono : pas à pas au rythme de la musique */
-.chr-en.pap .chr-eb{display:none}.chr-pa{text-align:center;padding:4px 0 2px}.pa-b{font-size:.85rem;font-weight:800;color:var(--deep)}
-.pa-n{margin:6px auto;padding:10px 12px;border-radius:14px;background:var(--c);color:var(--f);font:900 clamp(1.7rem,9vw,2.8rem)/1.1 system-ui,sans-serif}
-.pa-t{display:flex;justify-content:center;align-items:center;gap:8px}.pa-t i{width:16px;height:16px;border-radius:50%;border:2px solid var(--deep)}.pa-t i.on{background:var(--deep)}.pa-t b{margin-left:6px;font-size:1rem;color:var(--deep)}
-.pa-s{margin-top:6px;font-size:.92rem;font-weight:700;color:#4b3f72}.pa-r{display:block;margin-top:2px;color:#7a6aa8}
-.pa-i{display:block;width:100%;max-height:26vh;object-fit:contain;background:#fff;border-radius:10px;margin:4px 0 6px}
-.chr:has(.chr-pa:not([hidden])) .chr-t{font-size:clamp(3.4rem,18vw,9rem)}.chr:has(.chr-pa:not([hidden])) .chr-en{max-height:none}
-.pa-l{display:flex;justify-content:center;gap:6px;align-items:center;font-size:.75rem;font-weight:700;color:#4b3f72;margin:-2px 0 6px}.pa-l i{width:11px;height:11px;border:1px solid #333}.pa-l .pd{background:#22c55e}.pa-l .pg{background:#ef4444;margin-left:8px}
-/* Pas à pas sur écrans peu hauts (iPhone SE, petits Android) : tout tient sans défiler */
-@media(max-height:760px){.chr:has(.chr-pa:not([hidden])) .chr-t{font-size:clamp(2.8rem,11vh,5rem)}.chr:has(.chr-pa:not([hidden])) .chr-l{font-size:1.4rem}
- .chr:has(.chr-pa:not([hidden])) .chr-nx{font-size:.85rem;margin-top:0}.chr:has(.chr-pa:not([hidden])) .chr-bar{margin:8px 0 6px}
- .pa-n{font-size:clamp(1.4rem,7vw,2rem);padding:6px 10px;margin:4px auto}.pa-i{max-height:19vh}.pa-t i{width:13px;height:13px}.pa-s{margin-top:3px;font-size:.85rem}.pa-r{display:none}}
+/* Tuiles des pas pendant la séance : lisibles en pleine activité */
+.chr-row{gap:5px}.chr-row span{font-size:.95rem;padding:6px 10px;border-radius:9px}.chr-bl>b{font-size:.88rem}.chr-en{max-height:44vh}
+/* Écran épuré pendant le travail : seuls restent la couleur, le chrono et les tuiles des pas */
+.chr.epure .chr-top span,.chr.epure .chr-l,.chr.epure .chr-n,.chr.epure .chr-nx,.chr.epure .chr-bar,.chr.epure .chr-eh,.chr.epure .chr-bl>b{display:none}
+.chr.epure .chr-t{font-size:clamp(4.5rem,24vw,10rem);margin:auto 0 .2em}
+.chr.epure .chr-en{background:none;padding:0;max-height:none;overflow:visible;margin-bottom:auto;width:min(620px,100%)}.chr.epure .chr-en.ferme .chr-eb{display:block}
+.chr.epure .chr-bl{margin:0;padding:10px 0}.chr.epure .chr-bl+.chr-bl{border-top:2px solid #ffffff66}
+.chr.epure .chr-row{gap:7px;justify-content:center}.chr.epure .chr-row span{font-size:clamp(1rem,4.6vw,1.35rem);padding:8px 12px;border-radius:12px;border:2px solid #fff;box-shadow:0 3px 10px #0003}
+.chr.epure .chr-row span i{display:none}
+.chr.epure .chr-btn{opacity:.6}.chr.epure .chr-btn button{padding:8px 10px;font-size:.85rem}
