@@ -1,9 +1,17 @@
 [
  {
-  "v": "1.6.3",
+  "v": "1.6.4",
   "date": "2026-12-09",
   "items": [
    "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Élève (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que tes données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+  ]
+ },
+ {
+  "v": "1.6.3",
+  "date": "2026-12-11",
+  "items": [
+   "Pendant le travail, l'écran est épuré : la couleur, le chrono et les tuiles des pas de ton enchaînement, bloc par bloc, en grand.",
+   "Le défilement automatique des pas au rythme de la musique est retiré : il allait trop vite pour être lu pendant l'effort."
   ]
  },
  {
