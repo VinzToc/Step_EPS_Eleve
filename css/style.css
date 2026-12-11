@@ -121,3 +121,4 @@ a.btn.alt{background:#fff;color:var(--v);border:2px solid var(--v);text-decorati
 .chr.epure .chr-row{gap:7px;justify-content:center}.chr.epure .chr-row span{font-size:clamp(1rem,4.6vw,1.35rem);padding:8px 12px;border-radius:12px;border:2px solid #fff;box-shadow:0 3px 10px #0003}
 .chr.epure .chr-row span i{display:none}
 .chr.epure .chr-btn{opacity:.6}.chr.epure .chr-btn button{padding:8px 10px;font-size:.85rem}
+@media(min-width:900px){.chr.epure .chr-en{width:min(1200px,100%)}.chr.epure .chr-row{gap:12px}.chr.epure .chr-row span{font-size:clamp(1.4rem,2.6vw,2.6rem);padding:10px 18px;border-radius:16px;border-width:3px}.chr.epure .chr-bl{padding:16px 0}}
