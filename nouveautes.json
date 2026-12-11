@@ -1,139 +1,146 @@
 [
- {
-  "v": "1.6.4",
-  "date": "2026-12-09",
-  "items": [
-   "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Élève (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que tes données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
-  ]
- },
- {
-  "v": "1.6.3",
-  "date": "2026-12-11",
-  "items": [
-   "Pendant le travail, l'écran est épuré : la couleur, le chrono et les tuiles des pas de ton enchaînement, bloc par bloc, en grand.",
-   "Le défilement automatique des pas au rythme de la musique est retiré : il allait trop vite pour être lu pendant l'effort."
-  ]
- },
- {
-  "v": "1.6.2",
-  "date": "2026-12-10",
-  "items": [
-   "Pas à pas au rythme de la musique : avant de lancer le chrono, choisis le BPM (130 par défaut). Pendant le travail, le pas en cours s'affiche en grand avec son schéma (pied droit en vert, pied gauche en rouge), ses temps (●●○○) et le pas suivant ; l'enchaînement repart du bloc 1 à chaque série."
-  ]
- },
- {
-  "v": "1.6.1",
-  "date": "2026-12-10",
-  "items": [
-   "Pendant la séance de ton professeur, l'enchaînement s'affiche sous le chrono : chaque bloc avec son total de temps, puis ses pas dans l'ordre avec leur durée (ex. « 3 V-step 4 t »). Il se masque pendant la minute de pouls, et le bouton « Masquer » le replie.",
-   "Avant de lancer le chrono, choisis l'enchaînement à afficher : celui du professeur est proposé par défaut, sinon ton enchaînement en cours ou un de tes enchaînements sauvegardés."
-  ]
- },
- {
-  "v": "1.6.0",
-  "date": "2026-12-08",
-  "titre": "Tes résultats par QR code",
-  "items": [
-   "Après chaque bilan, séance libre comprise, le « QR pour le prof » s'affiche : ton professeur le scanne avec StepEPS Prof.",
-   "Onglet Carnet : « ▦ Montrer mon carnet en QR code » envoie toutes tes séances. S'il y en a beaucoup, elles sont réparties sur plusieurs QR codes numérotés (QR 1 / 3…), à montrer l'un après l'autre.",
-   "Les fichiers Excel, .json et .csv restent disponibles dans « Autres formats (fichier) »."
-  ]
- },
- {
-  "v": "1.5.2",
-  "date": "2026-12-06",
-  "items": [
-   "Les boutons « Retour vers MesAppsEPS » et « Import des élèves » sont maintenant intégrés à l'en-tête de l'application, aux couleurs de l'application (plus de bandeau supplémentaire)."
-  ]
- },
- {
-  "v": "1.5.1",
-  "date": "2026-12-06",
-  "items": [
-   "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Élève »."
-  ]
- },
- {
-  "v": "1.5.0",
-  "date": "2026-12-04",
-  "titre": "Minute de pouls, blocs par QR code et identité MesAppsEPS Élève",
-  "items": [
-   "Après chaque période de travail, le chrono enchaîne une minute de pouls : 15 s pour te préparer, 30 s pour compter tes pulsations, 15 s pour les noter (ta FC = pulsations × 2, calculée pour toi).",
-   "Partage tes blocs et enchaînements par QR code (Partager… → « Afficher un QR code ») ; « 📷 Scanner un bloc » les ajoute à tes sauvegardes. Le lecteur de séance les reconnaît aussi.",
-   "StepCarnet utilise ton identité MesAppsEPS Élève. Si personne n'est identifié sur l'appareil, l'appli te demande ton nom, valable ensuite pour toutes tes applis EPS.",
-   "Ton nom est affiché en haut de l'appli avec un bouton « Ce n'est pas moi » : sur une tablette partagée, chaque élève retrouve son propre carnet et ses enchaînements."
-  ]
- },
- {
-  "v": "1.4.0",
-  "date": "2026-12-03",
-  "items": [
-   "Quand ton professeur joint un enchaînement à la séance, tu le reçois avec le QR code : bouton « Voir l'enchaînement » sur la carte de la séance.",
-   "Bouton « Partager… » sur les blocs et enchaînements (télécharger ou envoyer), et import des modèles StepEPS, y compris depuis la bibliothèque VinZ'Neuron."
-  ]
- },
- {
-  "v": "1.3.2",
-  "date": "2026-12-03",
-  "items": [
-   "Mise à jour corrigée : le bandeau « Nouvelle version disponible » ne réapparaît plus une fois la mise à jour faite, et un message confirme que l'appli est à jour."
-  ]
- },
- {
-  "v": "1.3.1",
-  "date": "2026-12-03",
-  "items": [
-   "Téléphones et tablettes Android : l'appui long sur un pas ne fait plus apparaître le menu du navigateur (copier, image…), le pas se déplace directement.",
-   "Pas et blocs plus compacts sur petit écran : on voit plus de pas à la fois."
-  ]
- },
- {
-  "v": "1.3.0",
-  "date": "2026-12-03",
-  "titre": "Compose ton enchaînement de STEP",
-  "items": [
-   "Nouvel onglet « Enchaînement » : 35 pas de STEP (pas de base en vert, variantes en bleu, variantes en tournant en jaune, variantes haute intensité en rouge), sous forme de rectangles plus ou moins longs selon leur nombre de temps.",
-   "Glisse les pas sur un bloc (appui long puis glisser sur téléphone) ou touche un pas pour l'ajouter au bloc sélectionné. Chaque bloc fait exactement 32 temps : un pas trop long est refusé.",
-   "Jusqu'à 5 blocs avec le bouton « Ajouter un bloc ». Chaque bloc peut être sauvegardé, téléchargé ou partagé, puis réimporté.",
-   "Bouton « infos » sur chaque pas : description, schéma, repères et critères de réalisation.",
-   "Sauvegarde ton enchaînement complet et associe-le à une séance de ton carnet ou à la séance de ton professeur.",
-   "Vérification des mises à jour au lancement : un bandeau propose « Mettre à jour » dès qu'une nouvelle version est en ligne. Le numéro de version et un bouton « Vérifier les mises à jour » sont en bas de page.",
-   "À la première ouverture, StepCarnet propose de s'installer sur l'appareil (bouton Installer, ou marche à suivre sur iPhone / iPad). Le bouton « Installer l'appli » reste disponible en bas de page."
-  ]
- },
- {
-  "v": "1.2.0",
-  "date": "2026-12-02",
-  "titre": "Séances imposées par l'enseignant",
-  "items": [
-   "Séance du professeur : scanne le QR code affiché par ton professeur (bouton « Scanner le QR code de la séance » ou appareil photo du téléphone) pour charger la séance imposée.",
-   "Chronomètre séquencé : préparation, échauffement, séries de travail / récupération, retour au calme, avec bips, vibrations et écran maintenu allumé.",
-   "Bilan guidé : FC après chaque série, ressentis, forme avant / après, puis « QR pour le prof » à montrer à ton professeur.",
-   "Export du carnet en Excel (.xlsx), JSON ou CSV."
-  ]
- },
- {
-  "v": "1.1.3",
-  "date": "2026-11-30",
-  "items": [
-   "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
-  ]
- },
- {
-  "v": "1.1.2",
-  "date": "2026-11-27",
-  "items": [
-   "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
-  ]
- },
- {
-  "v": "1.1.0",
-  "date": "2026-11-23",
-  "items": [
-   "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
-   "Nom officiel : StepCarnet.",
-   "En-tête modernisé : titre aux couleurs du logo et nom officiel de l'application."
-  ],
-  "titre": "Mise à jour du 23 novembre 2026"
- }
+  {
+    "v": "1.6.5",
+    "date": "2026-12-09",
+    "items": [
+      "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Élève (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que tes données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.6.4",
+    "date": "2026-12-11",
+    "items": [
+      "Mon carnet pour le professeur : les QR défilent automatiquement (pause / précédent / suivant possibles)."
+    ]
+  },
+  {
+    "v": "1.6.3",
+    "date": "2026-12-11",
+    "items": [
+      "Pendant le travail, l'écran est épuré : la couleur, le chrono et les tuiles des pas de ton enchaînement, bloc par bloc, en grand.",
+      "Le défilement automatique des pas au rythme de la musique est retiré : il allait trop vite pour être lu pendant l'effort."
+    ]
+  },
+  {
+    "v": "1.6.2",
+    "date": "2026-12-10",
+    "items": [
+      "Pas à pas au rythme de la musique : avant de lancer le chrono, choisis le BPM (130 par défaut). Pendant le travail, le pas en cours s'affiche en grand avec son schéma (pied droit en vert, pied gauche en rouge), ses temps (●●○○) et le pas suivant ; l'enchaînement repart du bloc 1 à chaque série."
+    ]
+  },
+  {
+    "v": "1.6.1",
+    "date": "2026-12-10",
+    "items": [
+      "Pendant la séance de ton professeur, l'enchaînement s'affiche sous le chrono : chaque bloc avec son total de temps, puis ses pas dans l'ordre avec leur durée (ex. « 3 V-step 4 t »). Il se masque pendant la minute de pouls, et le bouton « Masquer » le replie.",
+      "Avant de lancer le chrono, choisis l'enchaînement à afficher : celui du professeur est proposé par défaut, sinon ton enchaînement en cours ou un de tes enchaînements sauvegardés."
+    ]
+  },
+  {
+    "v": "1.6.0",
+    "date": "2026-12-08",
+    "titre": "Tes résultats par QR code",
+    "items": [
+      "Après chaque bilan, séance libre comprise, le « QR pour le prof » s'affiche : ton professeur le scanne avec StepEPS Prof.",
+      "Onglet Carnet : « ▦ Montrer mon carnet en QR code » envoie toutes tes séances. S'il y en a beaucoup, elles sont réparties sur plusieurs QR codes numérotés (QR 1 / 3…), à montrer l'un après l'autre.",
+      "Les fichiers Excel, .json et .csv restent disponibles dans « Autres formats (fichier) »."
+    ]
+  },
+  {
+    "v": "1.5.2",
+    "date": "2026-12-06",
+    "items": [
+      "Les boutons « Retour vers MesAppsEPS » et « Import des élèves » sont maintenant intégrés à l'en-tête de l'application, aux couleurs de l'application (plus de bandeau supplémentaire)."
+    ]
+  },
+  {
+    "v": "1.5.1",
+    "date": "2026-12-06",
+    "items": [
+      "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Élève »."
+    ]
+  },
+  {
+    "v": "1.5.0",
+    "date": "2026-12-04",
+    "titre": "Minute de pouls, blocs par QR code et identité MesAppsEPS Élève",
+    "items": [
+      "Après chaque période de travail, le chrono enchaîne une minute de pouls : 15 s pour te préparer, 30 s pour compter tes pulsations, 15 s pour les noter (ta FC = pulsations × 2, calculée pour toi).",
+      "Partage tes blocs et enchaînements par QR code (Partager… → « Afficher un QR code ») ; « 📷 Scanner un bloc » les ajoute à tes sauvegardes. Le lecteur de séance les reconnaît aussi.",
+      "StepCarnet utilise ton identité MesAppsEPS Élève. Si personne n'est identifié sur l'appareil, l'appli te demande ton nom, valable ensuite pour toutes tes applis EPS.",
+      "Ton nom est affiché en haut de l'appli avec un bouton « Ce n'est pas moi » : sur une tablette partagée, chaque élève retrouve son propre carnet et ses enchaînements."
+    ]
+  },
+  {
+    "v": "1.4.0",
+    "date": "2026-12-03",
+    "items": [
+      "Quand ton professeur joint un enchaînement à la séance, tu le reçois avec le QR code : bouton « Voir l'enchaînement » sur la carte de la séance.",
+      "Bouton « Partager… » sur les blocs et enchaînements (télécharger ou envoyer), et import des modèles StepEPS, y compris depuis la bibliothèque VinZ'Neuron."
+    ]
+  },
+  {
+    "v": "1.3.2",
+    "date": "2026-12-03",
+    "items": [
+      "Mise à jour corrigée : le bandeau « Nouvelle version disponible » ne réapparaît plus une fois la mise à jour faite, et un message confirme que l'appli est à jour."
+    ]
+  },
+  {
+    "v": "1.3.1",
+    "date": "2026-12-03",
+    "items": [
+      "Téléphones et tablettes Android : l'appui long sur un pas ne fait plus apparaître le menu du navigateur (copier, image…), le pas se déplace directement.",
+      "Pas et blocs plus compacts sur petit écran : on voit plus de pas à la fois."
+    ]
+  },
+  {
+    "v": "1.3.0",
+    "date": "2026-12-03",
+    "titre": "Compose ton enchaînement de STEP",
+    "items": [
+      "Nouvel onglet « Enchaînement » : 35 pas de STEP (pas de base en vert, variantes en bleu, variantes en tournant en jaune, variantes haute intensité en rouge), sous forme de rectangles plus ou moins longs selon leur nombre de temps.",
+      "Glisse les pas sur un bloc (appui long puis glisser sur téléphone) ou touche un pas pour l'ajouter au bloc sélectionné. Chaque bloc fait exactement 32 temps : un pas trop long est refusé.",
+      "Jusqu'à 5 blocs avec le bouton « Ajouter un bloc ». Chaque bloc peut être sauvegardé, téléchargé ou partagé, puis réimporté.",
+      "Bouton « infos » sur chaque pas : description, schéma, repères et critères de réalisation.",
+      "Sauvegarde ton enchaînement complet et associe-le à une séance de ton carnet ou à la séance de ton professeur.",
+      "Vérification des mises à jour au lancement : un bandeau propose « Mettre à jour » dès qu'une nouvelle version est en ligne. Le numéro de version et un bouton « Vérifier les mises à jour » sont en bas de page.",
+      "À la première ouverture, StepCarnet propose de s'installer sur l'appareil (bouton Installer, ou marche à suivre sur iPhone / iPad). Le bouton « Installer l'appli » reste disponible en bas de page."
+    ]
+  },
+  {
+    "v": "1.2.0",
+    "date": "2026-12-02",
+    "titre": "Séances imposées par l'enseignant",
+    "items": [
+      "Séance du professeur : scanne le QR code affiché par ton professeur (bouton « Scanner le QR code de la séance » ou appareil photo du téléphone) pour charger la séance imposée.",
+      "Chronomètre séquencé : préparation, échauffement, séries de travail / récupération, retour au calme, avec bips, vibrations et écran maintenu allumé.",
+      "Bilan guidé : FC après chaque série, ressentis, forme avant / après, puis « QR pour le prof » à montrer à ton professeur.",
+      "Export du carnet en Excel (.xlsx), JSON ou CSV."
+    ]
+  },
+  {
+    "v": "1.1.3",
+    "date": "2026-11-30",
+    "items": [
+      "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
+    ]
+  },
+  {
+    "v": "1.1.2",
+    "date": "2026-11-27",
+    "items": [
+      "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
+    ]
+  },
+  {
+    "v": "1.1.0",
+    "date": "2026-11-23",
+    "items": [
+      "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
+      "Nom officiel : StepCarnet.",
+      "En-tête modernisé : titre aux couleurs du logo et nom officiel de l'application."
+    ],
+    "titre": "Mise à jour du 23 novembre 2026"
+  }
 ]
