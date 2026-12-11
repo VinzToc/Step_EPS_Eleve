@@ -37,11 +37,11 @@ function modal(html,cls='',onClose){const o=document.createElement('div');o.clas
  document.addEventListener('keydown',k);o.addEventListener('click',e=>{if(e.target==o||e.target.closest('[data-x]'))close()});o.close=close;return o}
 /* texte = un lien, ou une liste de liens (série de QR codes : « QR 1 / 3 » avec Précédent / Suivant) */
 function montrerQR({titre,sous='',texte,aide=''}){const T=[].concat(texte),n=T.length;let k=0;
- const o=modal(`<h2>${esc(titre)}</h2>${sous?`<p>${sous}</p>`:''}${n>1?`<p class="qrn"><b data-qi>QR 1 / ${n}</b> — montre-les dans l'ordre</p>`:''}<div class="qrbox">${qrSvg(T[0])}</div>
- ${n>1?`<div class="bt qrnav"><button class="alt" data-qp disabled>◀ Précédent</button><button data-qs>Suivant ▶</button></div>`:''}${aide?`<p><small>${aide}</small></p>`:''}
+ const o=modal(`<h2>${esc(titre)}</h2>${sous?`<p>${sous}</p>`:''}${n>1?`<p class="qrn"><b data-qi>QR 1 / ${n}</b> — ils défilent automatiquement (garde le téléphone du professeur face à l'écran jusqu'à la fin)</p>`:''}<div class="qrbox">${qrSvg(T[0])}</div>
+ ${n>1?`<div class="bt qrnav"><button class="alt" data-qp>◀ Précédent</button><button class="alt" data-qa>⏸ Pause</button><button data-qs>Suivant ▶</button></div>`:''}${aide?`<p><small>${aide}</small></p>`:''}
  <div class="bt"><button data-fs>⛶ Plein écran</button><button class="alt" data-cp>Copier le lien</button><button class="alt" data-x>Fermer</button></div>`,'ovqr');
- const va=d=>{k=Math.max(0,Math.min(n-1,k+d));o.querySelector('.qrbox').innerHTML=qrSvg(T[k]);o.querySelector('[data-qi]').textContent=`QR ${k+1} / ${n}`;o.querySelector('[data-qp]').disabled=k==0;const sb=o.querySelector('[data-qs]');sb.disabled=k==n-1;sb.textContent=k==n-1?'Terminé ✔':'Suivant ▶'};
- if(n>1){o.querySelector('[data-qp]').onclick=()=>va(-1);o.querySelector('[data-qs]').onclick=()=>va(1)}
+ const va=d=>{k=((k+d)%n+n)%n;o.querySelector('.qrbox').innerHTML=qrSvg(T[k]);o.querySelector('[data-qi]').textContent=`QR ${k+1} / ${n}`;};
+ if(n>1){let pause=false;o.querySelector('[data-qp]').onclick=()=>va(-1);o.querySelector('[data-qs]').onclick=()=>va(1);const ba=o.querySelector('[data-qa]');ba.onclick=()=>{pause=!pause;ba.textContent=pause?'▶ Reprendre':'⏸ Pause'};const tm=setInterval(()=>{if(!o.isConnected)return clearInterval(tm);if(!pause)va(1)},1500)}
  o.querySelector('[data-fs]').onclick=()=>{const b=o.querySelector('.ovb');b.classList.toggle('big');if(b.classList.contains('big'))o.requestFullscreen?.().catch(()=>{});else document.fullscreenElement&&document.exitFullscreen()};
  o.querySelector('[data-cp]').onclick=async()=>{try{await navigator.clipboard.writeText(T[k]);toast('Lien copié')}catch{prompt('Lien :',T[k])}};return o}
 /* Lecteur de QR code. onCode(texte) → {ok, msg} ; continu = la caméra reste ouverte (enseignant qui scanne toute la classe) */
@@ -56,8 +56,9 @@ function scanner({titre='Scanner un QR code',continu=false,onCode}){let st=null,
  <form class="stx" hidden><label>Lien ou code reçu<input placeholder="https://…#s=…"></label><button>Valider</button></form>`,'ovscan',()=>{on=false;st?.getTracks().forEach(t=>t.stop())});
  const v=o.querySelector('video'),msg=o.querySelector('.smsg'),list=o.querySelector('.slist');
  const say=(t,ok)=>{msg.textContent=t;msg.className='smsg '+(ok===true?'good':ok===false?'bad':'')};
- const essai=txt=>{if(!txt)return false;const n=Date.now();if(txt==last&&n-lastT<4000)return false;last=txt;lastT=n;const r=onCode(txt)||{};say(r.msg||'',!!r.ok);
-  if(r.ok){navigator.vibrate?.(120);if(list){const li=document.createElement('li');li.textContent=r.msg;list.prepend(li)}if(!continu)fin()}return!!r.ok};
+ const vus=new Set();
+ const essai=txt=>{if(!txt)return false;if(continu&&vus.has(txt))return false;const n=Date.now();if(txt==last&&n-lastT<4000)return false;last=txt;lastT=n;const r=onCode(txt)||{};say(r.msg||'',!!r.ok);
+  if(r.ok){if(continu)vus.add(txt);navigator.vibrate?.(120);if(list){const li=document.createElement('li');li.textContent=r.msg;list.prepend(li)}if(!continu)fin()}return!!r.ok};
  const fin=()=>o.close();
  o.querySelector('[data-tx]').onclick=()=>{const f=o.querySelector('.stx');f.hidden=!f.hidden;f.querySelector('input').focus()};
  o.querySelector('.stx').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');last='';if(essai(i.value.trim()))i.value=''};
