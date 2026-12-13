@@ -1,9 +1,16 @@
 [
  {
-  "v": "1.6.7",
+  "v": "1.6.8",
   "date": "2026-12-09",
   "items": [
    "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Élève (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que tes données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+  ]
+ },
+ {
+  "v": "1.6.7",
+  "date": "2026-12-13",
+  "items": [
+   "Les pas créés par ton professeur arrivent avec ses séances et ses blocs (QR code ou fichier) : ils s'affichent dans « ⭐ Pas personnalisés », avec leur fiche et leur image quand elles sont fournies."
   ]
  },
  {

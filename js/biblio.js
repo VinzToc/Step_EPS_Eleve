@@ -15,11 +15,16 @@ const detail=L=>{const X=PXB();return L.map(id=>X[id]?{nom:X[id].nom,t:X[id].t,n
 const CS=['t','o','i','n','rp','w','r','R','e','rc','c'];
 const seance=S=>{const o={k:'S',v:1};CS.forEach(k=>{if(S[k]!==undefined&&S[k]!=='')o[k]=S[k]});if(S.ench?.b?.length)o.ench={nom:S.ench.nom,b:S.ench.b.map(L=>[...L])};return o};
 /* Construit un modèle (aucun champ élève ni classe) */
-function modele({nom,desc='',seances=[],blocs=[],enchainements=[]}){return{app:'stepeps',type:'modele',v:1,nom:String(nom||'Modèle Step').slice(0,60),desc,
+function modele({nom,desc='',seances=[],blocs=[],enchainements=[]}){
+ /* pas personnalisés utilisés : leur fiche complète (image comprise) voyage avec le modèle */
+ const ids=new Set([...blocs.flatMap(b=>b.pas),...enchainements.flatMap(e=>e.b.flat()),...seances.flatMap(S=>S.ench?.b?.flat()||[])]),pp=typeof PASP=='undefined'?[]:[...ids].map(id=>PASP.complet(id)).filter(Boolean);
+ return{app:'stepeps',type:'modele',v:1,nom:String(nom||'Modèle Step').slice(0,60),desc,...(pp.length?{pasPerso:pp}:{}),
  seances:seances.map(seance),blocs:blocs.map(b=>({nom:b.nom,pas:[...b.pas],detail:detail(b.pas)})),
  enchainements:enchainements.map(e=>({nom:e.nom,blocs:e.b.map(L=>({pas:[...L],detail:detail(L)}))}))}}
 /* Lit un fichier (modèle StepEPS ou ancien fichier StepCarnet bloc / enchaînement) → {nom,seances,blocs:[{nom,p}],enchs:[{nom,b}]} */
-function lire(o){const X=PXB(),okL=L=>Array.isArray(L)&&L.length&&L.every(id=>X[id])&&L.reduce((t,id)=>t+X[id].t,0)<=32;
+function lire(o){/* pas personnalisés du modèle : ajoutés à l'appareil s'ils n'y sont pas déjà */
+ if(Array.isArray(o?.pasPerso)&&typeof PASP!='undefined')o.pasPerso.forEach(x=>{if(x?.id&&/^u[a-z0-9]{3,30}$/.test(x.id)&&(!PAS.some(p=>p.id==x.id)||PASP.complet(x.id)?.recu))PASP.ajoute({id:x.id,nom:x.nom,t:x.t,niv:x.niv,ch:x.ch,img:/^data:image\/(webp|jpeg|png);base64,/.test(x.img||'')?x.img:'',f:x.f||{}})});
+ const X=PXB(),okL=L=>Array.isArray(L)&&L.length&&L.every(id=>X[id])&&L.reduce((t,id)=>t+X[id].t,0)<=32;
  if(o?.app=='StepCarnet'&&o.type=='bloc')o={app:'stepeps',type:'modele',nom:o.nom,blocs:[{nom:o.nom,pas:o.pas}]};
  else if(o?.app=='StepCarnet'&&o.type=='enchainement')o={app:'stepeps',type:'modele',nom:o.nom,enchainements:[{nom:o.nom,blocs:o.blocs}]};
  if(o?.app!='stepeps'||o.type!='modele')throw Error("ce n'est pas un modèle StepEPS");
@@ -44,7 +49,7 @@ function menu(m,{biblio=false}={}){const o=document.createElement('div');o.class
 const qrOk=m=>typeof SEQ!='undefined'&&typeof PASC!='undefined'&&!m.seances.length&&m.blocs.length+m.enchainements.length==1;
 function qr(m){const e=m.enchainements[0],L=e?e.blocs.map(x=>x.pas):[m.blocs[0].pas],nom=e?e.nom:m.blocs[0].nom,X=PXB(),t=L.flat().reduce((a,id)=>a+(X[id]?.t||0),0);
  SEQ.montrerQR({titre:`${e?'Enchaînement':'Bloc'} « ${nom} »`,sous:`${e?L.length+' bloc'+(L.length>1?'s':'')+' · ':''}${t} temps · ${L.flat().length} pas`,
-  texte:SEQ.lien('b',{k:'B',n:String(nom).slice(0,40),c:PASC.enc(L),...(e?{e:1}:{})}),
+  texte:(X=>SEQ.lien('b',{k:'B',n:String(nom).slice(0,40),c:PASC.enc(L,X),...(e?{e:1}:{}),...(X.length?{xp:X}:{})}))([]),
   aide:`Scanne ce code avec l'appareil photo du téléphone (il s'ouvre dans StepCarnet), ou dans l'appli : onglet Enchaînement → « 📷 Scanner un bloc ». ${e?"L'enchaînement s'ajoute":'Le bloc s\'ajoute'} aux sauvegardes de l'appli.`})}
 /* Proposition à la bibliothèque : fiche remplie dans l'appli, puis envoi du fichier par e-mail */
 function proposer(m){const o=document.createElement('div');o.className='ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');const P=ld('step:auteur',{});

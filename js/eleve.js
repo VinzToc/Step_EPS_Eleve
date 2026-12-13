@@ -101,7 +101,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 function lienRecu(){if(!/[#&][srb]=/.test(location.hash))return;const r=SEQ.lire(location.hash);history.replaceState(null,'',location.pathname+location.search);
  if(r?.t=='s'){imp=prepImp(r.o);sv();toast('Séance du professeur chargée ✔')}else if(r?.t=='b'){const x=recoitQR(r.o);toast(x.msg);if(x.ok)setTimeout(()=>show('e'),60)}else toast('Lien de séance illisible')}
 /* Séance reçue du professeur : l'enchaînement joint arrive en code compact (champ x : « nom|codes ») */
-function prepImp(o){if(o.x){const i=o.x.indexOf('|'),b=PASC.dec(o.x.slice(i+1));if(b.length)o.ench={nom:o.x.slice(0,i)||'Enchaînement du professeur',b};delete o.x}return o}
+function prepImp(o){if(o.x){const i=o.x.indexOf('|'),b=PASC.dec(o.x.slice(i+1),o.xp);if(b.length)o.ench={nom:o.x.slice(0,i)||'Enchaînement du professeur',b};delete o.x;delete o.xp}return o}
 /* Ouvre un enchaînement dans l'onglet Enchaînement (copie dans « Mes enchaînements » s'il n'y est pas) */
 function ouvreEnch(x){if(!x?.b?.length)return;const cle=JSON.stringify(x.b);let s=E.enchs.find(e=>JSON.stringify(e.b)==cle);
  if(!s){s={id:uid(),nom:x.nom,b:x.b.map(L=>[...L]),date:today()};E.enchs.unshift(s)}E.cur={id:s.id,nom:s.nom,b:s.b.map(L=>[...L])};act=0;svE();show('e');toast(`« ${s.nom} » ouvert ✔`)}

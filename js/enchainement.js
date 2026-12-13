@@ -12,7 +12,7 @@ const tps=L=>L.reduce((t,id)=>t+(PX[id]?.t||0),0),reste=L=>BT-tps(L);
 const tdy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 /* Mini-frise colorée d'un bloc (pour les listes) */
 const frise=L=>`<div class="mf">${L.map(id=>`<i class="n${PX[id]?.niv}" style="width:${PX[id]?.t/BT*100}%" title="${esc(PX[id]?.nom)}"></i>`).join('')}</div>`;
-const tuile=(p,cls,extra='')=>`<div class="tile n${p.niv} t${p.t} ${cls}" ${extra} tabindex="0" role="button" aria-label="${esc(p.nom)}, ${p.t} temps${p.ch?', change de pied':''}"><span class="tn">${esc(p.nom)}</span><span class="tm">${p.t} t${p.ch?' · ⇄':''}</span><button class="inf" data-inf="${p.id}" type="button">infos</button></div>`;
+const tuile=(p,cls,extra='')=>`<div class="tile n${p.niv} t${p.t>4?8:4} ${cls}" ${extra} tabindex="0" role="button" aria-label="${esc(p.nom)}, ${p.t} temps${p.ch?', change de pied':''}"><span class="tn">${esc(p.nom)}</span><span class="tm">${p.t} t${p.ch?' · ⇄':''}</span><button class="inf" data-inf="${p.id}" type="button">infos</button></div>`;
 
 function vEnch(){return'<div id="ench"></div>'}
 function drawE(){const el=$('#ench');if(!el)return;const C=E.cur,B=C.b;if(act>=B.length)act=B.length-1;const ra=reste(B[act]);
@@ -31,7 +31,8 @@ function drawE(){const el=$('#ench');if(!el)return;const C=E.cur,B=C.b;if(act>=B
  </div>
  <div class="card" id="pal"><div class="actb" id="actb"><b>Bloc ${act+1}</b> sélectionné · ${ra?`reste <b>${ra}</b> temps`:'complet ✔'}</div>
  <h2 style="margin-top:10px">Les pas</h2><div class="leg">${[1,2,3,4].map(n=>`<span><i class="n${n}"></i>${NIV[n]}</span>`).join('')}<span>⇄ change de pied</span></div>
- ${grp.map(([t,ch,ti])=>`<h3>${ti}</h3><div class="tiles">${PAS.filter(p=>p.t==t&&p.ch==ch).sort((a,b)=>a.niv-b.niv).map(p=>tuile(p,p.t>ra?'no':'',`data-p="${p.id}"`)).join('')}</div>`).join('')}</div>
+ ${grp.map(([t,ch,ti])=>`<h3>${ti}</h3><div class="tiles">${PAS.filter(p=>!p.perso&&p.t==t&&p.ch==ch).sort((a,b)=>a.niv-b.niv).map(p=>tuile(p,p.t>ra?'no':'',`data-p="${p.id}"`)).join('')}</div>`).join('')}
+ ${PAS.some(p=>p.perso)||window.PAS_EDIT?`<h3>⭐ Pas personnalisés</h3><div class="tiles">${PAS.filter(p=>p.perso).sort((a,b)=>a.t-b.t||a.niv-b.niv).map(p=>tuile(p,p.t>ra?'no':'',`data-p="${p.id}"`)).join('')}</div>${window.PAS_EDIT?`<div class="bt" style="margin-top:8px"><button type="button" class="alt" id="pnew">➕ Créer un pas</button></div>`:''}`:''}</div>
  <div class="card"><h2>Enregistrer mon enchaînement</h2><div class="bt"><button id="es" type="button">Sauvegarder l'enchaînement</button><button class="alt" id="ep" type="button">Partager…</button><button class="alt" id="enw" type="button">Nouveau</button></div>
  <label>Associer à une séance<select id="eas"><option value="">${ops.length?'Choisir une séance…':'Aucune séance pour l\'instant'}</option>${ops.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select></label><button class="alt" id="ea" type="button" ${ops.length?'':'disabled'}>Associer cet enchaînement à la séance</button></div>
  <div class="card"><h2>Mes blocs sauvegardés</h2>${E.blocs.map((s,i)=>`<div class="sv"><div><b>${esc(s.nom)}</b> <small>${tps(s.p)} temps</small>${frise(s.p)}</div><div class="bt"><button class="mini" data-ku="${i}" type="button">Utiliser</button><button class="alt mini" data-kp="${i}" type="button">Partager…</button><button class="del" data-kx="${i}" type="button" aria-label="Supprimer ${esc(s.nom)}">✕</button></div></div>`).join('')||'<small>Aucun bloc sauvegardé : utilise « Sauvegarder » sur un bloc.</small>'}
@@ -76,22 +77,55 @@ function initDnD(){if(initDnD.ok)return;initDnD.ok=1;
  document.addEventListener('keydown',e=>{if(!$('#ench')||!(e.key=='Enter'||e.key==' '))return;const el=e.target.closest?.('.tile[data-p]');if(el){e.preventDefault();ajoute(el.dataset.p,act)}})}
 
 /* ── Fiche « infos » d'un pas ── */
-function infos(id){const p=PX[id],f=FICHES[p.fiche],o=document.createElement('div'),base=PAS.find(x=>x.id==p.fiche);o.className='ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+function infos(id){const p=PX[id],f={d:[],r:[],c:[],n:[],...FICHES[p.fiche]},src=p.perso?p.img:`img/pas/${p.fiche}.png`,o=document.createElement('div'),base=PAS.find(x=>x.id==p.fiche);o.className='ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  const li=(t,L,ord)=>L?.length?`<h3>${t}</h3><${ord?'ol':'ul'}>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</${ord?'ol':'ul'}>`:'';
  o.innerHTML=`<div class="ovb fiche"><div class="fh n${p.niv}"><h2>${esc(p.nom)}</h2><span>${p.t} temps · ${NIV[p.niv]}${p.ch?' · change de pied directeur':' · même pied directeur'}</span></div>
  ${p.var?`<p class="res">${esc(p.var)}<br><small>Fiche de référence : <b>${esc(base?.nom||'')}</b></small></p>`:''}
  ${li('Description',f.d,1)}${f.n.length?`<p class="nt">${f.n.map(esc).join('<br>')}</p>`:''}
- <h3>Schéma</h3><img class="sch" src="img/pas/${p.fiche}.png" alt="Schéma des appuis du pas ${esc(base?.nom||p.nom)} : pied droit en vert, pied gauche en rouge, numéros = temps">
+ ${p.perso&&!f.d.length&&!f.r.length&&!f.c.length&&!src?`<p class="res">⭐ Pas personnalisé${window.PAS_EDIT?' : complète sa fiche avec « Modifier ».':' reçu de ton professeur.'}</p>`:''}
+ ${src?`<h3>Schéma</h3><img class="sch" src="${src}" alt="Schéma des appuis du pas ${esc(base?.nom||p.nom)} : pied droit en vert, pied gauche en rouge, numéros = temps">`:''}
  ${li('Repères',f.r)}${li('Critères de réalisation',f.c)}
- <div class="bt" style="margin-top:14px"><button type="button" id="ia">Ajouter au bloc ${act+1}</button><button type="button" class="alt" id="ic">Fermer</button></div></div>`;
+ <div class="bt" style="margin-top:14px"><button type="button" id="ia">Ajouter au bloc ${act+1}</button>${p.perso&&window.PAS_EDIT?`<button type="button" class="alt" id="im">✏️ Modifier</button><button type="button" class="del" id="ix" aria-label="Supprimer ce pas">✕</button>`:''}<button type="button" class="alt" id="ic">Fermer</button></div></div>`;
  document.body.append(o);const close=()=>{o.remove();removeEventListener('keydown',esc_)},esc_=e=>{if(e.key=='Escape')close()};addEventListener('keydown',esc_);
- o.onclick=e=>{if(e.target==o)close()};o.querySelector('#ic').onclick=close;o.querySelector('#ia').onclick=()=>{if(ajoute(id,act))close()};o.querySelector('#ic').focus()}
+ o.onclick=e=>{if(e.target==o)close()};o.querySelector('#ic').onclick=close;o.querySelector('#ia').onclick=()=>{if(ajoute(id,act))close()};o.querySelector('#ic').focus();
+ const im=o.querySelector('#im');if(im)im.onclick=()=>{close();formPas(id)};const ix=o.querySelector('#ix');if(ix)ix.onclick=()=>{if(supprimePas(id))close()}}
+
+/* ── Créer / modifier un pas personnalisé (StepEPS Prof : window.PAS_EDIT) ── */
+const lignes=t=>String(t||'').split('\n').map(x=>x.trim().replace(/^(\d+[.)]|[-•*o])\s+/,'')).filter(Boolean);
+/* image du schéma réduite (640 px de large au plus) et compressée, pour tenir sur l'appareil et dans les fichiers partagés */
+const reduitImage=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onerror=()=>ko(Error('image illisible'));r.onload=()=>{const im=new Image();im.onerror=()=>ko(Error('image illisible'));im.onload=()=>{
+ const k=Math.min(1,640/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+ let u=c.toDataURL('image/webp',.75);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',.82);ok(u)};im.src=r.result};r.readAsDataURL(f)});
+function formPas(id){const x=id?PASP.complet(id)||{...PX[id],f:FICHES[id]}:{nom:'',t:4,niv:2,ch:0,img:'',f:{}},f=x.f||{},o=document.createElement('div');let img=x.img||'';
+ o.className='ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');const ta=(i,t,L,ph)=>`<label>${t}<textarea id="${i}" rows="${Math.max(3,(L||[]).length+1)}" placeholder="${ph}">${esc((L||[]).join('\n'))}</textarea></label>`;
+ o.innerHTML=`<form class="ovb fiche" id="fpas"><h2>${id?'✏️ Modifier le pas':'➕ Créer un pas'}</h2>
+ <label>Nom du pas<input id="pn" required maxlength="40" value="${esc(x.nom)}" placeholder="ex : Basic croisé"></label>
+ <div class="g"><label>Nombre de temps<select id="pt">${[2,4,6,8,12,16].map(t=>`<option value="${t}" ${t==x.t?'selected':''}>${t} temps</option>`).join('')}</select></label>
+ <label>Niveau (couleur)<select id="pv">${[1,2,3,4].map(n=>`<option value="${n}" ${n==x.niv?'selected':''}>${NIV[n]}</option>`).join('')}</select></label></div>
+ <label class="ck"><input type="checkbox" id="pc" ${x.ch?'checked':''}> Change de pied directeur (⇄)</label>
+ ${ta('pd','Description (une étape par ligne : 1 ligne = 1 temps)',f.d,'monte pied droit dans l\'axe\nmonte pied gauche à côté\n…')}
+ ${ta('pr','Repères (un par ligne)',f.r,'je suis face au step\n…')}${ta('pcr','Critères de réalisation (un par ligne)',f.c,'je pose bien le pied entier sur le step\n…')}
+ ${ta('pno','Remarque (facultatif)',f.n,'ex : à utiliser pour changer de pied directeur')}
+ <label>Image du schéma (photo ou capture)<input type="file" id="pi" accept="image/*"></label><img id="pim" class="sch" alt="Aperçu du schéma" ${img?`src="${img}"`:'hidden'}>${img?'<button type="button" class="alt mini" id="pix">Retirer l\'image</button>':''}
+ <p class="nt" id="pmsg" hidden></p><div class="bt" style="margin-top:12px"><button>Enregistrer le pas</button><button type="button" class="alt" id="pq">Annuler</button></div></form>`;
+ document.body.append(o);const q=s=>o.querySelector(s),fin=()=>o.remove();q('#pq').onclick=fin;
+ q('#pi').onchange=async e=>{const fi=e.target.files[0];if(!fi)return;try{img=await reduitImage(fi);q('#pim').src=img;q('#pim').hidden=false}catch(er){toast(er.message)}};
+ if(q('#pix'))q('#pix').onclick=()=>{img='';q('#pim').hidden=true;q('#pix').remove()};
+ q('#fpas').onsubmit=e=>{e.preventDefault();const t=+q('#pt').value,d=lignes(q('#pd').value),m=q('#pmsg');
+  if(d.length&&d.length!=t&&!m.dataset.vu){m.dataset.vu=1;m.hidden=false;m.textContent=`La description a ${d.length} étape${d.length>1?'s':''} pour ${t} temps. Enregistre à nouveau pour confirmer.`;return}
+  const n={id:id||'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),nom:q('#pn').value.trim(),t,niv:+q('#pv').value,ch:q('#pc').checked?1:0,img,f:{d,r:lignes(q('#pr').value),c:lignes(q('#pcr').value),n:lignes(q('#pno').value)}};
+  if(!PASP.ajoute(n))return toast("Plus de place sur l'appareil : utilise une image plus légère");fin();drawE();toast(`Pas « ${n.nom} » ${id?'modifié':'créé'} ✔`)}}
+/* Supprimer un pas personnalisé : retiré aussi des blocs et enchaînements de l'appareil */
+function supprimePas(id){const p=PX[id],dans=[E.cur.b,...E.blocs.map(x=>[x.p]),...E.enchs.map(x=>x.b)].filter(B=>B.some(L=>L.includes(id))).length;
+ if(!confirm(`Supprimer le pas « ${p.nom} » ?${dans?`\nIl est utilisé dans ${dans} bloc(s) ou enchaînement(s) : il en sera retiré.`:''}`))return false;
+ const sans=L=>L.filter(x=>x!=id);E.cur.b=E.cur.b.map(sans);E.blocs=E.blocs.map(x=>({...x,p:sans(x.p)})).filter(x=>x.p.length);E.enchs=E.enchs.map(x=>({...x,b:x.b.map(sans).filter(L=>L.length)})).filter(x=>x.b.length);
+ PASP.supprime(id);svE();drawE();toast('Pas supprimé');return true}
 
 /* ── Fichiers : modèle StepEPS (js/biblio.js), lisible par les deux applis et par la bibliothèque VinZ'Neuron ── */
 const parts=(m)=>BIB.menu(m,{biblio:!!window.ENCH_BIBLIO});
 const mBloc=(nom,p)=>BIB.modele({nom,blocs:[{nom,pas:p}]}),mEnch=(nom,b)=>BIB.modele({nom,enchainements:[{nom,b}]});
 /* QR de bloc ou d'enchaînement (SEQ.lire → {k:'B', n:nom, c:codes compacts, e:1 si enchaînement}) → ajouté à « Mes blocs » ou « Mes enchaînements » */
-function recoitQR(o){const b=PASC.dec(o.c).slice(0,MAXB),nom=String(o.n||(o.e?'Enchaînement reçu':'Bloc reçu')).slice(0,40);
+function recoitQR(o){const b=PASC.dec(o.c,o.xp).slice(0,MAXB),nom=String(o.n||(o.e?'Enchaînement reçu':'Bloc reçu')).slice(0,40);
  if(!b.length||b.some(L=>tps(L)>BT))return{ok:false,msg:'QR de bloc illisible'};const cle=JSON.stringify(b);
  if(o.e){if(E.enchs.some(x=>JSON.stringify(x.b)==cle))return{ok:true,msg:`« ${nom} » est déjà dans tes enchaînements`};E.enchs.unshift({id:uid(),nom,b,date:tdy()})}
  else{let n=0;b.forEach(L=>{if(!E.blocs.some(x=>JSON.stringify(x.p)==JSON.stringify(L))){E.blocs.unshift({id:uid(),nom,p:L});n++}});if(!n)return{ok:true,msg:`« ${nom} » est déjà dans tes blocs`}}
@@ -131,4 +165,4 @@ function bindE(){const q=id=>$('#'+id),A=(s,f)=>document.querySelectorAll('#ench
  q('enw').onclick=()=>{if(tps(C.b.flat())&&!confirm('Commencer un nouvel enchaînement ? (pense à sauvegarder celui-ci)'))return;E.cur={nom:'',b:[[]]};act=0;svE();drawE()};
  q('ea').onclick=()=>{const v=q('eas').value;if(!v)return toast('Choisis une séance');if(!tps(C.b.flat()))return toast('Ajoute au moins un pas');if(typeof ENCH_ASSOCIE!='function')return;const s=sauveEnch();if(!s)return;
   const lab=ENCH_ASSOCIE(v,{id:s.id,nom:s.nom,b:s.b});s.seance=lab;svE();drawE();toast(`Enchaînement associé : ${lab} ✔`)};
- q('eq').onclick=scanBloc;q('ei').onclick=()=>q('eif').click();q('eif').onchange=e=>{importe([...e.target.files]);e.target.value=''}}
+ q('eq').onclick=scanBloc;if(q('pnew'))q('pnew').onclick=()=>formPas();q('ei').onclick=()=>q('eif').click();q('eif').onchange=e=>{importe([...e.target.files]);e.target.value=''}}
