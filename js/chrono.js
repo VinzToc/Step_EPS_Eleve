@@ -12,10 +12,12 @@ function chrono(Sx,done,opt={}){const FC=opt.fc!==false;const Q=SEQ.seq(Sx),tot=
  const cps=[];
  try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
  const lock=async()=>{try{wl=await navigator.wakeLock?.request('screen')}catch{}},vis=()=>{if(document.visibilityState=='visible'){lock();tick()}};lock();document.addEventListener('visibilitychange',vis);
- const o=document.createElement('div');o.className='chr';o.setAttribute('role','timer');o.innerHTML=`<div class="chr-top"><span>${esc(Sx.t||'Séance')}</span><button id="cM" aria-label="Couper le son">🔊</button></div>
+ const o=document.createElement('div');o.className='chr';o.setAttribute('role','timer');o.innerHTML=`<div class="chr-top"><span>${esc(Sx.t||'Séance')}</span><span class="chr-z" id="cZ"><button id="cZm" aria-label="Réduire les pas">A−</button><button id="cZp" aria-label="Agrandir les pas">A+</button></span><button id="cM" aria-label="Couper le son">🔊</button></div>
  <div class="chr-l" id="cL"></div><div class="chr-t" id="cT">0:00</div><div class="chr-n" id="cN"></div><div class="chr-nx" id="cX"></div>
  ${panEnch(Sx.ench)}<div class="chr-fc" id="cF" hidden ${FC?'':'data-off'}><label>Pulsations comptées en 30 s <small>(série <b id="cFi"></b>)</small><input id="cFv" type="number" inputmode="numeric" min="15" max="120"></label><b class="bpm" id="cFb"></b></div>
  <div class="chr-bar"><i id="cB"></i></div><div class="chr-btn"><button id="cP">⏸ Pause</button><button class="alt" id="cS">Passer ⏭</button><button class="alt" id="cQ">Arrêter</button></div>`;document.body.append(o);const cEt=o.querySelector('#cEt');if(cEt)cEt.onclick=()=>{const f=g('cE').classList.toggle('ferme');cEt.textContent=f?'Afficher':'Masquer';localStorage['step:chrEn']=f?'0':'1'};
+ /* Taille des tuiles des pas réglable (A− / A+), mémorisée sur l'appareil */
+ const ZL=[.8,1,1.25,1.5,1.75,2,2.4];let zi=Math.max(0,ZL.indexOf(+localStorage['step:chrZ']||1.25));const zoom=d=>{zi=Math.min(ZL.length-1,Math.max(0,zi+d));o.style.setProperty('--cz',ZL[zi]);localStorage['step:chrZ']=ZL[zi];g('cZm').disabled=!zi;g('cZp').disabled=zi==ZL.length-1};
  const g=id=>o.querySelector('#'+id),fcIn=g('cFv'),bpm=()=>{const v=+fcIn.value;g('cFb').textContent=v?`= ${v*2} bpm`:''};fcIn.oninput=()=>{const x=Q[k];if(x?.fc){cps[x.i-1]=fcIn.value;fcs[x.i-1]=fcIn.value?String(fcIn.value*2):''}bpm()};
  const entre=()=>{const x=Q[k];lb=-1;const cE=g('cE');if(cE)cE.hidden=['pp','pc','pr'].includes(x.p);bip(x.p=='w'?1320:660,.45,son);navigator.vibrate?.(x.p=='w'?[200,80,200]:400);o.className='chr p-'+x.p+(pause?' pause':'')+(x.p=='w'&&g('cE')?' epure':'');   /* travail avec enchaînement : écran épuré (couleur, chrono, tuiles des pas) */g('cL').textContent=x.l;
   g('cN').textContent=x.i?`Série ${x.i} / ${Sx.n}`+((Sx.rp||1)>1?` · Répétition ${x.j} / ${Sx.rp}`:''):'';const n=Q[k+1];g('cX').textContent=n?`Ensuite : ${n.l} ${SEQ.fmtL(n.d)}`:'Dernière phase';
@@ -26,6 +28,7 @@ function chrono(Sx,done,opt={}){const FC=opt.fc!==false;const Q=SEQ.seq(Sx),tot=
  function tick(){if(pause||k>=Q.length)return;const now=Date.now();let ch=false;while(now>=end){k++;if(k>=Q.length)return termine();end+=Q[k].d*1000;ch=true}if(ch)entre();
   const rem=Math.ceil((end-now)/1000);if(rem<=3&&rem>0&&rem!=lb){lb=rem;bip(880,.12,son)}g('cT').textContent=SEQ.fmt(rem);
   const ela=Q.slice(0,k).reduce((t,x)=>t+x.d,0)+Q[k].d-(end-now)/1000;g('cB').style.width=Math.min(100,ela/tot*100)+'%'}
+ if(g('cE')){g('cZm').onclick=()=>zoom(-1);g('cZp').onclick=()=>zoom(1);zoom(0)}else g('cZ').remove();
  g('cM').onclick=()=>{son=!son;g('cM').textContent=son?'🔊':'🔇'};
  g('cP').onclick=()=>{pause=!pause;if(pause){left=end-Date.now();g('cP').textContent='▶ Reprendre'}else{end=Date.now()+left;g('cP').textContent='⏸ Pause'}o.classList.toggle('pause',pause)};
  g('cS').onclick=()=>{if(pause){pause=false;g('cP').textContent='⏸ Pause'}k++;if(k>=Q.length)return termine();end=Date.now()+Q[k].d*1000;entre();tick()};

@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.6.8",
+  "date": "2026-12-13",
+  "items": [
+   "Pendant le travail, les boutons A− / A+ en haut de l'écran agrandissent ou réduisent les tuiles des pas (réglage mémorisé). Les tuiles sont aussi plus grandes par défaut.",
+   "La minute de pouls (15 s de préparation, 30 s de prise de pouls, 15 s pour noter ta FC) est maintenant comprise dans le temps de récupération : 4 min de récup = 1 min de pouls + 3 min de récupération."
+  ]
+ },
+ {
   "v": "1.6.7",
   "date": "2026-12-13",
   "items": [
